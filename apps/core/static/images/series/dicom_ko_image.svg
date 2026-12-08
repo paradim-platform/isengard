@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="halo" cx="256" cy="214" r="240" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#0ea5e9" stop-opacity="0.24"/>
+      <stop offset="0.6" stop-color="#0ea5e9" stop-opacity="0.05"/>
+      <stop offset="1" stop-color="#0ea5e9" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="brain" cx="0.45" cy="0.4" r="0.7">
+      <stop offset="0" stop-color="#94a3b8"/>
+      <stop offset="1" stop-color="#475569"/>
+    </radialGradient>
+  </defs>
+  <circle cx="256" cy="214" r="240" fill="url(#halo)"/>
+
+  <!-- the study, as a light box: the key object selection holds no pixels, only references to some of its images -->
+  <rect x="96" y="72" width="320" height="270" rx="14" fill="#020617" stroke="#7dd3fc" stroke-opacity="0.6" stroke-width="3"/>
+  <!-- the title of the selection (its concept name, e.g. "Of Interest") and how many images it keeps -->
+  <path d="M0 -12 L2.9 -4 L11.4 -3.7 L4.8 1.5 L7.1 9.7 L0 5 L-7.1 9.7 L-4.8 1.5 L-11.4 -3.7 L-2.9 -4 Z" transform="translate(126 98)" fill="#fbbf24"/>
+  <text x="146" y="105" font-family="Avenir Next, Helvetica Neue, Arial" font-weight="700" font-size="19" fill="#fde68a">Of Interest</text>
+  <text x="400" y="105" text-anchor="end" font-family="Avenir Next, Helvetica Neue, Arial" font-weight="600" font-size="16" letter-spacing="1" fill="#94a3b8">2 / 6</text>
+  <line x1="112" y1="120" x2="400" y2="120" stroke="#334155" stroke-width="2"/>
+
+  <!-- the slices of the series, top to bottom of the head; those not selected stay in the dark -->
+  <g opacity="0.4">
+    <g transform="translate(112 134)">
+      <rect width="88" height="88" rx="8" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>
+      <ellipse cx="44" cy="44" rx="20" ry="24" fill="#e2e8f0" fill-opacity="0.8"/>
+      <ellipse cx="44" cy="44" rx="16" ry="20" fill="url(#brain)"/>
+    </g>
+    <g transform="translate(212 134)">
+      <rect width="88" height="88" rx="8" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>
+      <ellipse cx="44" cy="44" rx="27" ry="32" fill="#e2e8f0" fill-opacity="0.8"/>
+      <ellipse cx="44" cy="44" rx="23" ry="28" fill="url(#brain)"/>
+      <path d="M44 18 L44 70" stroke="#334155" stroke-width="2"/>
+    </g>
+    <g transform="translate(112 234)">
+      <rect width="88" height="88" rx="8" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>
+      <ellipse cx="44" cy="44" rx="33" ry="38" fill="#e2e8f0" fill-opacity="0.8"/>
+      <ellipse cx="44" cy="44" rx="29" ry="34" fill="url(#brain)"/>
+      <path d="M38 30 C33 38 33 50 38 58 L41 56 C38 49 38 39 41 32 Z M50 30 C55 38 55 50 50 58 L47 56 C50 49 50 39 47 32 Z" fill="#0f172a" fill-opacity="0.85"/>
+      <path d="M44 12 L44 76" stroke="#334155" stroke-width="2"/>
+    </g>
+    <g transform="translate(312 234)">
+      <rect width="88" height="88" rx="8" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>
+      <ellipse cx="44" cy="44" rx="26" ry="31" fill="#e2e8f0" fill-opacity="0.8"/>
+      <ellipse cx="44" cy="44" rx="22" ry="27" fill="url(#brain)"/>
+      <path d="M44 19 L44 69" stroke="#334155" stroke-width="2"/>
+    </g>
+  </g>
+
+  <!-- the key images: in full light, framed and starred -->
+  <g transform="translate(312 134)">
+    <rect width="88" height="88" rx="8" fill="#0f172a"/>
+    <ellipse cx="44" cy="44" rx="31" ry="36" fill="#e2e8f0" fill-opacity="0.85"/>
+    <ellipse cx="44" cy="44" rx="27" ry="32" fill="url(#brain)"/>
+    <path d="M44 14 L44 74" stroke="#334155" stroke-width="2"/>
+    <circle cx="56" cy="32" r="6" fill="#f8fafc"/>
+    <circle cx="56" cy="32" r="11" fill="none" stroke="#fbbf24" stroke-width="2" stroke-dasharray="5 3"/>
+    <rect x="-2" y="-2" width="92" height="92" rx="10" fill="none" stroke="#fbbf24" stroke-width="3.5"/>
+  </g>
+  <g transform="translate(212 234)">
+    <rect width="88" height="88" rx="8" fill="#0f172a"/>
+    <ellipse cx="44" cy="44" rx="34" ry="39" fill="#e2e8f0" fill-opacity="0.85"/>
+    <ellipse cx="44" cy="44" rx="30" ry="35" fill="url(#brain)"/>
+    <path d="M38 30 C33 38 33 50 38 58 L41 56 C38 49 38 39 41 32 Z M50 30 C55 38 55 50 50 58 L47 56 C50 49 50 39 47 32 Z" fill="#0f172a" fill-opacity="0.85"/>
+    <path d="M44 10 L44 78" stroke="#334155" stroke-width="2"/>
+    <circle cx="60" cy="56" r="7" fill="#f8fafc"/>
+    <circle cx="60" cy="56" r="12" fill="none" stroke="#fbbf24" stroke-width="2" stroke-dasharray="5 3"/>
+    <rect x="-2" y="-2" width="92" height="92" rx="10" fill="none" stroke="#fbbf24" stroke-width="3.5"/>
+  </g>
+  <!-- their stars, on the corner of the frame -->
+  <g fill="#fbbf24" stroke="#020617" stroke-width="3" stroke-linejoin="round" paint-order="stroke">
+    <path d="M0 -12 L2.9 -4 L11.4 -3.7 L4.8 1.5 L7.1 9.7 L0 5 L-7.1 9.7 L-4.8 1.5 L-11.4 -3.7 L-2.9 -4 Z" transform="translate(398 138) scale(1.25)"/>
+    <path d="M0 -12 L2.9 -4 L11.4 -3.7 L4.8 1.5 L7.1 9.7 L0 5 L-7.1 9.7 L-4.8 1.5 L-11.4 -3.7 L-2.9 -4 Z" transform="translate(298 238) scale(1.25)"/>
+  </g>
+
+  <rect x="196" y="420" width="120" height="54" rx="27" fill="#0ea5e9" fill-opacity="0.2" stroke="#7dd3fc" stroke-opacity="0.5" stroke-width="2"/>
+  <text x="256" y="458" text-anchor="middle" font-family="Avenir Next, Helvetica Neue, Arial" font-weight="700" font-size="32" letter-spacing="4" fill="#e0f2fe">KO</text>
+</svg>

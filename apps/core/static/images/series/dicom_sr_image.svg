@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="halo" cx="256" cy="250" r="250" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#0ea5e9" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#0ea5e9" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="page" x1="0" y1="0" x2="0.4" y2="1">
+      <stop offset="0" stop-color="#1e293b"/>
+      <stop offset="1" stop-color="#0f172a"/>
+    </linearGradient>
+    <radialGradient id="wax" cx="0.4" cy="0.35" r="0.75">
+      <stop offset="0" stop-color="#38bdf8"/>
+      <stop offset="0.6" stop-color="#0369a1"/>
+      <stop offset="1" stop-color="#0c4a6e"/>
+    </radialGradient>
+  </defs>
+  <circle cx="256" cy="250" r="250" fill="url(#halo)"/>
+  <!-- the report page, its corner folded -->
+  <path d="M112 52 L340 52 L400 112 L400 452 Q400 460 392 460 L120 460 Q112 460 112 452 Z" fill="url(#page)" stroke="#7dd3fc" stroke-opacity="0.6" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M340 52 L340 104 Q340 112 348 112 L400 112" fill="#334155" stroke="#7dd3fc" stroke-opacity="0.6" stroke-width="3" stroke-linejoin="round"/>
+  <!-- header -->
+  <rect x="140" y="80" width="86" height="44" rx="22" fill="#0ea5e9" fill-opacity="0.2" stroke="#7dd3fc" stroke-opacity="0.5" stroke-width="2"/>
+  <text x="183" y="112" text-anchor="middle" font-family="Avenir Next, Helvetica Neue, Arial" font-weight="700" font-size="28" letter-spacing="2" fill="#e0f2fe">SR</text>
+  <text x="240" y="110" font-family="Avenir Next, Helvetica Neue, Arial" font-weight="600" font-size="21" letter-spacing="3" fill="#94a3b8">DICOM</text>
+  <line x1="140" y1="146" x2="372" y2="146" stroke="#475569" stroke-width="2"/>
+  <!-- the content tree: containers, then their items -->
+  <g fill="none" stroke="#475569" stroke-width="2.5">
+    <path d="M150 188 L150 330 M150 216 L172 216 M150 252 L172 252 M150 330 L172 330 M190 262 L190 288 L204 288"/>
+  </g>
+  <g fill="#7dd3fc"><circle cx="150" cy="182" r="7"/><circle cx="150" cy="330" r="7" fill="#22c55e"/></g>
+  <g stroke-linecap="round" stroke-width="10">
+    <line x1="170" y1="182" x2="250" y2="182" stroke="#7dd3fc"/>
+    <line x1="182" y1="216" x2="236" y2="216" stroke="#38bdf8" stroke-opacity="0.7"/><line x1="252" y1="216" x2="350" y2="216" stroke="#64748b"/>
+    <line x1="182" y1="252" x2="226" y2="252" stroke="#38bdf8" stroke-opacity="0.7"/><line x1="242" y1="252" x2="368" y2="252" stroke="#64748b"/>
+    <line x1="214" y1="288" x2="246" y2="288" stroke="#38bdf8" stroke-opacity="0.7"/><line x1="262" y1="288" x2="340" y2="288" stroke="#64748b"/>
+    <line x1="182" y1="330" x2="242" y2="330" stroke="#86efac" stroke-opacity="0.8"/><line x1="258" y1="330" x2="300" y2="330" stroke="#64748b"/>
+  </g>
+  <g stroke="#475569" stroke-linecap="round" stroke-width="6">
+    <line x1="140" y1="378" x2="300" y2="378"/>
+    <line x1="140" y1="404" x2="262" y2="404"/>
+  </g>
+  <!-- wax seal stamped with the tower -->
+  <g transform="translate(372 398)">
+    <path d="M0 -58 C14 -60 22 -50 34 -47 C46 -42 50 -30 55 -18 C60 -4 54 8 56 20 C56 34 44 42 36 50 C24 58 12 56 0 60 C-14 60 -24 52 -36 48 C-48 40 -52 30 -56 18 C-60 4 -54 -8 -56 -20 C-54 -34 -44 -42 -34 -48 C-22 -56 -12 -56 0 -58 Z" fill="url(#wax)" stroke="#0c4a6e" stroke-width="2"/>
+    <circle r="40" fill="none" stroke="#bae6fd" stroke-opacity="0.45" stroke-width="2"/>
+    <g transform="translate(-30 -30) scale(0.6)" stroke="#e0f2fe" fill="#e0f2fe" stroke-width="4.5">
+      <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M37.6 6.96 A40 40 0 0 0 11.96 57.4"/>
+  <path d="M62.4 6.96 A40 40 0 0 1 88.04 57.4"/>
+  <path d="M4 90 L20 78 L26 82 L40 64 M60 64 L74 82 L80 78 L96 90"/>
+</g>
+<g stroke="none">
+  <path d="M37 32 L43.5 27 L43.5 78 L37 71 Z"/>
+  <path d="M46 10 L53 4 L53 92 L46 84 Z"/>
+  <path d="M55.5 19 L62 14 L62 72 L55.5 79 Z"/>
+</g>
+    </g>
+  </g>
+</svg>

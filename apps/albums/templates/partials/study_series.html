@@ -1,0 +1,63 @@
+{% load i18n external_viewer buttons %}
+{% external_viewer_enabled as show_external_viewer %}
+{% if series %}
+{# Sized by the card, not the viewport: the cell spans the whole table, which scrolls wider than a phone. #}
+<div class="grid grid-cols-[repeat(auto-fill,minmax(7.5rem,1fr))] gap-3">
+    {% for s in series %}
+    <div class="group relative flex flex-col rounded-lg border border-white/10 bg-white/5 p-2 transition hover:border-sky-400/60 hover:bg-white/10">
+        {% if show_external_viewer %}
+        <a href="{% url 'open_viewer' album_id=album.album_id study_id=study.orthanc_id %}"
+           target="_blank" rel="noopener"
+           aria-label="{% if s.description %}{% blocktranslate with description=s.description %}Open {{ description }} in the viewer{% endblocktranslate %}{% else %}{% translate 'Open the series in the viewer' %}{% endif %}"
+           title="{{ s.description|default:_('No description') }}"
+           class="absolute inset-0 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-500"></a>
+        {% endif %}
+        <div class="aspect-square w-full overflow-hidden rounded bg-black/40">
+            {# A signed URL nginx serves without Django touching the database, or a static image for a modality without a preview (services/thumbnails.py). #}
+            <img src="{{ s.thumbnail_url }}"
+                 alt="{% translate 'Preview' %} {{ s.description|default:_('series') }}"
+                 loading="lazy"
+                 class="h-full w-full object-contain"
+                 onerror="this.style.display='none'">
+        </div>
+        {# The whole description, wrapped: series of a study often differ only by its end. #}
+        <div class="mt-2 flex items-start justify-between gap-2">
+            <p class="min-w-0 break-words text-sm font-medium text-white">
+                {# The copy button sits above the link covering the card, like the checkbox. #}
+                {% if s.description %}{{ s.description }} <span class="relative z-10">{% copy_button s.description %}</span>{% else %}<span class="italic">{% translate "No description" %}</span>{% endif %}
+            </p>
+            <label class="relative z-10 mt-0.5 flex-shrink-0 cursor-pointer">
+                <input type="checkbox"
+                       autocomplete="off"
+                       data-series-id="{{ s.uid }}"
+                       data-series-orthanc-id="{{ s.orthanc_id }}"
+                       class="w-4 h-4 rounded border-white/20 bg-slate-800 text-sky-500 focus:ring-sky-500 focus:ring-offset-0">
+            </label>
+        </div>
+        <p class="text-xs text-slate-400">
+            {{ s.modality|default:"—" }}, {{ s.instances_count|default:"—" }}
+        </p>
+        <p class="text-xs text-slate-500">{{ s.date|date:"j F Y"|default:"—" }}</p>
+        {% if s.source_album %}
+        {# Inherited from a parent album: shown here read-only, it is never removed from this album. #}
+        <p class="mt-1 truncate text-[11px] font-semibold uppercase tracking-wide text-sky-300" title="{% blocktranslate with album=s.source_album %}Series of the parent album {{ album }}{% endblocktranslate %}">{% blocktranslate with album=s.source_album %}From {{ album }}{% endblocktranslate %}</p>
+        {% endif %}
+    </div>
+    {% endfor %}
+</div>
+{% if other_albums %}
+{# The other albums the user sees that hold the study, each filtered on the patient as from the study search. #}
+<div class="mt-3 flex flex-wrap items-center gap-1 text-xs">
+    <span class="mr-1 text-slate-400">{% translate "Also in:" %}</span>
+    {% for other in other_albums %}
+    <a href="{% url 'album_studies' other.album_id %}{% if study.patient_id %}?patient_id={{ study.patient_id|urlencode }}{% endif %}"
+       class="inline-flex min-w-0 max-w-full items-baseline gap-1 rounded-md border border-white/10 bg-white/5 px-2 py-1 transition hover:border-sky-400/60 hover:bg-white/10">
+        {% if other.project_id != album.project_id %}<span class="truncate text-slate-400">{{ other.project.name }} ›</span>{% endif %}
+        <span class="truncate font-medium text-sky-300">{{ other.name }}</span>
+    </a>
+    {% endfor %}
+</div>
+{% endif %}
+{% else %}
+<p class="text-sm text-slate-400">{% translate "This study has no series in this album." %}</p>
+{% endif %}

@@ -1,0 +1,21 @@
+{# A field of a token creation form (album and personal tokens), with its label, help text and errors. #}
+<div class="space-y-2">
+    <label for="{{ field.id_for_label }}" class="block text-sm font-medium text-slate-200">
+        {{ field.label }}
+        {% if field.field.required %}
+            <span class="text-sky-400">*</span>
+        {% endif %}
+    </label>
+
+    {{ field }}
+
+    {% if field.help_text %}
+        <p class="text-xs text-slate-500">{{ field.help_text }}</p>
+    {% endif %}
+
+    {% if field.errors %}
+        {% for error in field.errors %}
+            <p class="text-xs text-red-400">{{ error }}</p>
+        {% endfor %}
+    {% endif %}
+</div>

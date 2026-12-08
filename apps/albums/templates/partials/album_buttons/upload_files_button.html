@@ -1,0 +1,35 @@
+{% load i18n static %}
+<ul id="upload-files-button"
+    class="hidden absolute right-0 mt-2 w-80 max-w-[calc(100vw-2rem)] rounded-lg glass-panel border border-white/10 shadow-lg z-10 p-4">
+    <li class="flex flex-col gap-1">
+        <form id="uploadForm">
+            {% csrf_token %}
+            <input type="file" name="drop-dicom-input" multiple webkitdirectory
+                   id="drop-dicom-input"
+                   class="hidden block w-full text-sm text-slate-300 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-sky-500 file:text-white hover:file:bg-sky-400">
+
+
+            <input type="file" name="file-dicom-input" multiple
+                   id="file-dicom-input"
+                   class="hidden block w-full text-sm text-slate-300 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-sky-500 file:text-white hover:file:bg-sky-400">
+            <button type="button"
+                    onclick="document.getElementById('file-dicom-input').click()"
+                    class="w-full rounded-md bg-transparent hover:bg-white/5 px-4 py-3 text-sm text-slate-300 hover:text-white transition flex items-center justify-start gap-2">
+                <span>📄</span> {% translate "Import Files (DICOM/ZIP)" %}
+            </button>
+
+            <input type="file" name="dir-dicom-input" multiple webkitdirectory
+                   id="dir-dicom-input"
+                   class="hidden block w-full text-sm text-slate-300 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-sky-500 file:text-white hover:file:bg-sky-400">
+            <button type="button"
+                    onclick="document.getElementById('dir-dicom-input').click()"
+                    class="w-full rounded-md bg-transparent hover:bg-white/5 px-4 py-3 text-sm text-slate-300 hover:text-white transition flex items-center justify-start gap-2">
+                <span>📁</span> {% translate "Import Directory" %}
+            </button>
+
+        </form>
+    </li>
+</ul>
+{# The upload client (FEAT-01): batches, retries, progress, cancel, the report. Its URLs, limits and texts. #}
+{{ upload_config|json_script:"upload-config" }}
+<script src="{% static 'albums/upload.js' %}" defer></script>

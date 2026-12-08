@@ -1,0 +1,27 @@
+{% load i18n markdown static %}
+{% get_current_language as LANGUAGE_CODE %}
+{# The banners of the page (FEAT-04, apps.core.services.announcements): written by a superuser in the admin. #}
+{% with shown=announcements %}
+{% if shown %}
+<div class="mb-6 space-y-3" data-announcements>
+  {% for announcement in shown %}
+  <section role="{% if announcement.level == 'info' %}note{% else %}alert{% endif %}"
+           {% if announcement.dismissible %}data-announcement="{{ announcement.dismiss_key }}"{% endif %}
+           class="flex items-start gap-3 rounded-lg border px-4 py-3 text-sm {% if announcement.level == 'maintenance' %}border-rose-300/30 bg-rose-500/10 text-rose-100{% elif announcement.level == 'warning' %}border-amber-300/30 bg-amber-500/10 text-amber-100{% else %}border-sky-300/25 bg-sky-500/10 text-sky-100{% endif %}">
+    <div class="min-w-0 flex-1 space-y-1 [&_a]:underline [&_a:hover]:text-white [&_code]:rounded [&_code]:bg-black/30 [&_code]:px-1 [&_ol]:list-decimal [&_ol]:pl-5 [&_p]:break-words [&_ul]:list-disc [&_ul]:pl-5">
+      <p class="font-semibold">{{ announcement|announcement_title:LANGUAGE_CODE }}</p>
+      {{ announcement|announcement_body:LANGUAGE_CODE|markdown }}
+    </div>
+    {% if announcement.dismissible %}
+    <button type="button" data-dismiss-announcement title="{% translate 'Close' %}" aria-label="{% translate 'Close' %}"
+            class="-m-1 shrink-0 cursor-pointer rounded p-1 opacity-70 transition hover:bg-white/10 hover:opacity-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400">
+      <span aria-hidden="true">&times;</span>
+    </button>
+    {% endif %}
+  </section>
+  {% endfor %}
+</div>
+{# Right after the banners, not deferred: a banner this browser closed is hidden before it is painted. #}
+<script src="{% static 'js/announcements.js' %}"></script>
+{% endif %}
+{% endwith %}

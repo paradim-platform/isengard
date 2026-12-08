@@ -1,0 +1,57 @@
+{% load i18n icons %}
+{% if projects %}
+  {% translate "Delete this project and all its albums? This cannot be undone." as delete_project_confirm %}
+  {# The title and button of the dialog that confirms the deletion of a project (post_form.js), once for all the rows. #}
+  <tbody id="projects-tbody" class="divide-y divide-white/10" data-confirm-title="{% translate 'Delete project' %}" data-confirm-label="{% translate 'Delete' %}">
+    {% for projet in projects %}
+      <tr class="cursor-pointer transition hover:bg-white/5" data-href="{% url 'list_project_albums' projet.id %}" onclick="window.location.href=this.dataset.href">
+        <td class="px-4 py-4">
+          <a href="{% url 'list_project_albums' projet.id %}" class="font-medium text-white transition hover:text-sky-300">
+            {{ projet.name }}
+          </a>
+        </td>
+        <td class="px-4 py-4">
+          {% if projet.description %}
+            <div class="line-clamp-3 max-w-xl break-words text-slate-300" title="{{ projet.description }}">{{ projet.description }}</div>
+          {% else %}
+            <span class="italic text-slate-500">{% translate "No description" %}</span>
+          {% endif %}
+        </td>
+        <td class="px-4 py-4 text-slate-300">{{ projet.album_count }}</td>
+        <td class="px-4 py-4">
+          {% if projet.public %}
+            <span class="inline-flex items-center rounded-full border border-emerald-400/30 bg-emerald-400/10 px-2.5 py-1 text-xs font-medium text-emerald-200">{% translate "Public" %}</span>
+          {% else %}
+            <span class="inline-flex items-center rounded-full border border-slate-400/30 bg-slate-400/10 px-2.5 py-1 text-xs font-medium text-slate-300">{% translate "Private" %}</span>
+          {% endif %}
+        </td>
+        <td class="px-4 py-4 text-slate-300">{{ projet.last_update|date:"j F Y H:i" }}</td>
+        <td class="px-4 py-4">
+          <div class="flex items-center gap-1">
+            <a {% if user.is_superuser or projet.is_steward %}href="{% url 'edit_project' projet.id %}" title="{% translate 'Edit' %}"{% else %}role="link" aria-disabled="true" tabindex="-1" title="{% translate 'Only stewards can edit this project' %}"{% endif %}
+              onclick="event.stopPropagation()"
+              aria-label="{% translate 'Edit project' %}"
+              class="row-action text-sky-300 hover:text-sky-200 {% if not user.is_superuser and not projet.is_steward %}btn-locked{% endif %}">
+              {% icon "pencil" "h-5 w-5" %}
+            </a>
+
+            {# Submits the page's single form (#post-form, base.html) to its own formaction: the rows hold no CSRF token. #}
+            <button type="submit" onclick="event.stopPropagation()" {% if user.is_superuser or projet.is_steward %}form="post-form" formaction="{% url 'delete_project' projet.id %}" data-confirm="{{ delete_project_confirm }}" title="{% translate 'Delete' %}"{% else %}disabled aria-disabled="true" tabindex="-1" title="{% translate 'Only stewards can delete this project' %}"{% endif %}
+                    aria-label="{% translate 'Delete project' %}"
+                    class="row-action text-red-400 hover:text-red-300 {% if not user.is_superuser and not projet.is_steward %}btn-locked{% endif %}">
+              {% icon "trash" "h-5 w-5" %}
+            </button>
+          </div>
+        </td>
+      </tr>
+    {% endfor %}
+  </tbody>
+{% else %}
+  <tbody id="projects-tbody" class="divide-y divide-white/10">
+    <tr>
+      <td colspan="5" class="px-4 py-12 text-center text-sm text-slate-400">
+        {% translate "No projects match your filters." %}
+      </td>
+    </tr>
+  </tbody>
+{% endif %}

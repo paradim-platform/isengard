@@ -1,0 +1,604 @@
+@import "tailwindcss";
+
+/* light:hidden, light:block…: a style for the light theme only (<html data-theme="light">, apps/core/theme.py), for the few
+   elements the light palette below does not cover, such as the logo. */
+@custom-variant light (&:where([data-theme="light"], [data-theme="light"] *));
+
+@theme {
+    --font-sans: "Inter", "Segoe UI", "Roboto", "Helvetica Neue", "Arial", sans-serif;
+    --font-serif: "Instrument Serif", "Georgia", "Times New Roman", serif;
+
+    --color-primary-50: #f0f9ff;
+    --color-primary-100: #e0f2fe;
+    --color-primary-300: #7dd3fc;
+    --color-primary-500: #0ea5e9;
+    --color-primary-700: #0369a1;
+
+    --color-accent-300: #86efac;
+    --color-accent-500: #22c55e;
+    --color-accent-700: #15803d;
+
+    /* Width of the page (header and main): fills the screen, capped so lines stay readable on very wide displays. */
+    --container-app: 160rem;
+}
+
+@layer base {
+    body {
+        font-family: var(--font-sans);
+    }
+
+    /* The icons of the sprite (theme/templates/partials/icons.html): the clone of a symbol inherits its stroke from the
+       <use>, rather than each symbol repeating it on every page. A symbol sets only what differs (stroke-width="2"). The
+       star of a favorite takes its fill from its <svg fill="…">. */
+    use[href^="#icon-"] {
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
+    svg[fill] > use[href^="#icon-"] {
+        fill: inherit;
+    }
+
+    h1,
+    h2,
+    h3 {
+        font-family: var(--font-sans);
+        letter-spacing: 0.01em;
+    }
+
+    /*
+     * The light theme (the header's theme switcher, partials/theme_switcher.html). The templates are written for the dark
+     * theme. Rather than a light: twin for each of their thousand color classes, the light theme gives new values, under
+     * <html data-theme="light">, to the color variables of the Tailwind palette, which every Tailwind v4 utility reads
+     * (bg-slate-950 is var(--color-slate-950), bg-white/10 a mix of var(--color-white)):
+     * - slate, the neutrals, is mirrored (50 <-> 950, 100 <-> 900... 500 kept): the dark backgrounds turn light, the light
+     *   texts dark;
+     * - white, the color of the headings and of the translucent overlays (bg-white/5, border-white/10), becomes the darkest
+     *   ink, and black, that of the recessed boxes (bg-black/30), a mid grey. The solid buttons keep a white text (below);
+     * - each hue keeps its 500 to 700, those of the solid buttons and of the tinted backgrounds (bg-sky-500/10). Its light
+     *   tints, which the dark theme uses for text (text-sky-300), take the dark shades (300 -> 800, 400 -> 700), and its
+     *   dark shades (bg-sky-950/40) the light tints.
+     * A template that keeps to these colors is thus drawn in both themes; light: is for the exceptions.
+     * The values are those of the Tailwind palette (tailwindcss 4.3).
+     */
+    :root[data-theme="light"] {
+        --color-white: oklch(20.8% 0.042 265.755); /* slate-900 */
+        --color-black: oklch(70.4% 0.04 256.788); /* slate-400 */
+
+        --color-slate-50: oklch(12.9% 0.042 264.695);
+        --color-slate-100: oklch(20.8% 0.042 265.755);
+        --color-slate-200: oklch(27.9% 0.041 260.031);
+        --color-slate-300: oklch(37.2% 0.044 257.287);
+        --color-slate-400: oklch(44.6% 0.043 257.281);
+        --color-slate-600: oklch(70.4% 0.04 256.788);
+        --color-slate-700: oklch(86.9% 0.022 252.894);
+        --color-slate-800: oklch(92.9% 0.013 255.508);
+        --color-slate-900: oklch(96.8% 0.007 247.896);
+        --color-slate-950: oklch(98.4% 0.003 247.858);
+
+        --color-sky-50: oklch(29.3% 0.066 243.157);
+        --color-sky-100: oklch(39.1% 0.09 240.876);
+        --color-sky-200: oklch(44.3% 0.11 240.79);
+        --color-sky-300: oklch(44.3% 0.11 240.79);
+        --color-sky-400: oklch(50% 0.134 242.749);
+        --color-sky-800: oklch(90.1% 0.058 230.902);
+        --color-sky-900: oklch(95.1% 0.026 236.824);
+        --color-sky-950: oklch(97.7% 0.013 236.62);
+
+        --color-red-50: oklch(25.8% 0.092 26.042);
+        --color-red-100: oklch(39.6% 0.141 25.723);
+        --color-red-200: oklch(44.4% 0.177 26.899);
+        --color-red-300: oklch(44.4% 0.177 26.899);
+        --color-red-400: oklch(50.5% 0.213 27.518);
+        --color-red-800: oklch(88.5% 0.062 18.334);
+        --color-red-900: oklch(93.6% 0.032 17.717);
+        --color-red-950: oklch(97.1% 0.013 17.38);
+
+        --color-rose-50: oklch(27.1% 0.105 12.094);
+        --color-rose-100: oklch(41% 0.159 10.272);
+        --color-rose-200: oklch(45.5% 0.188 13.697);
+        --color-rose-300: oklch(45.5% 0.188 13.697);
+        --color-rose-400: oklch(51.4% 0.222 16.935);
+        --color-rose-800: oklch(89.2% 0.058 10.001);
+        --color-rose-900: oklch(94.1% 0.03 12.58);
+        --color-rose-950: oklch(96.9% 0.015 12.422);
+
+        --color-amber-50: oklch(27.9% 0.077 45.635);
+        --color-amber-100: oklch(41.4% 0.112 45.904);
+        --color-amber-200: oklch(47.3% 0.137 46.201);
+        --color-amber-300: oklch(47.3% 0.137 46.201);
+        --color-amber-400: oklch(55.5% 0.163 48.998);
+        --color-amber-800: oklch(92.4% 0.12 95.746);
+        --color-amber-900: oklch(96.2% 0.059 95.617);
+        --color-amber-950: oklch(98.7% 0.022 95.277);
+
+        --color-yellow-50: oklch(28.6% 0.066 53.813);
+        --color-yellow-100: oklch(42.1% 0.095 57.708);
+        --color-yellow-200: oklch(47.6% 0.114 61.907);
+        --color-yellow-300: oklch(47.6% 0.114 61.907);
+        --color-yellow-400: oklch(55.4% 0.135 66.442);
+        --color-yellow-800: oklch(94.5% 0.129 101.54);
+        --color-yellow-900: oklch(97.3% 0.071 103.193);
+        --color-yellow-950: oklch(98.7% 0.026 102.212);
+
+        --color-emerald-50: oklch(26.2% 0.051 172.552);
+        --color-emerald-100: oklch(37.8% 0.077 168.94);
+        --color-emerald-200: oklch(43.2% 0.095 166.913);
+        --color-emerald-300: oklch(43.2% 0.095 166.913);
+        --color-emerald-400: oklch(50.8% 0.118 165.612);
+        --color-emerald-800: oklch(90.5% 0.093 164.15);
+        --color-emerald-900: oklch(95% 0.052 163.051);
+        --color-emerald-950: oklch(97.9% 0.021 166.113);
+
+        --color-green-50: oklch(26.6% 0.065 152.934);
+        --color-green-100: oklch(39.3% 0.095 152.535);
+        --color-green-200: oklch(44.8% 0.119 151.328);
+        --color-green-300: oklch(44.8% 0.119 151.328);
+        --color-green-400: oklch(52.7% 0.154 150.069);
+        --color-green-800: oklch(92.5% 0.084 155.995);
+        --color-green-900: oklch(96.2% 0.044 156.743);
+        --color-green-950: oklch(98.2% 0.018 155.826);
+
+        --color-violet-50: oklch(28.3% 0.141 291.089);
+        --color-violet-100: oklch(38% 0.189 293.745);
+        --color-violet-200: oklch(43.2% 0.232 292.759);
+        --color-violet-300: oklch(43.2% 0.232 292.759);
+        --color-violet-400: oklch(49.1% 0.27 292.581);
+        --color-violet-800: oklch(89.4% 0.057 293.283);
+        --color-violet-900: oklch(94.3% 0.029 294.588);
+        --color-violet-950: oklch(96.9% 0.016 293.756);
+
+        --color-purple-50: oklch(29.1% 0.149 302.717);
+        --color-purple-100: oklch(38.1% 0.176 304.987);
+        --color-purple-200: oklch(43.8% 0.218 303.724);
+        --color-purple-300: oklch(43.8% 0.218 303.724);
+        --color-purple-400: oklch(49.6% 0.265 301.924);
+        --color-purple-800: oklch(90.2% 0.063 306.703);
+        --color-purple-900: oklch(94.6% 0.033 307.174);
+        --color-purple-950: oklch(97.7% 0.014 308.299);
+
+        /* The project's own scales (@theme above): primary is sky, accent green. */
+        --color-primary-50: oklch(29.3% 0.066 243.157);
+        --color-primary-100: oklch(39.1% 0.09 240.876);
+        --color-primary-300: #0369a1;
+        --color-accent-300: #15803d;
+    }
+
+    /* On a solid colored background, white stays white: the text of the buttons, the knob of the switches. */
+    :root[data-theme="light"] :is(.bg-sky-400, .bg-sky-500, .bg-sky-600, .bg-red-500, .bg-red-600, .bg-red-700, .bg-emerald-500, .bg-emerald-600,
+    .btn-primary, .btn-primary-red, .switch-thumb, [class~="bg-red-500/80"]) {
+        --color-white: #fff;
+    }
+}
+
+@layer components {
+    .app-shell {
+        background-image: linear-gradient(180deg, #020617 0%, #0f172a 45%, #111827 100%);
+    }
+
+    .glass-panel {
+        border-radius: 1rem;
+        border: 1px solid rgb(148 163 184 / 0.2);
+        background: linear-gradient(145deg, rgb(15 23 42 / 0.85), rgb(15 23 42 / 0.55));
+        box-shadow: 0 10px 30px rgb(2 6 23 / 0.35),
+        inset 0 1px 0 rgb(255 255 255 / 0.05);
+        backdrop-filter: blur(10px);
+    }
+
+    .status-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        border-radius: 9999px;
+        border: 1px solid rgb(125 211 252 / 0.35);
+        background: rgb(14 116 144 / 0.2);
+        padding: 0.4rem 0.85rem;
+        font-size: 0.75rem;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: rgb(224 242 254);
+    }
+
+    .status-pill::before {
+        content: "";
+        height: 0.45rem;
+        width: 0.45rem;
+        border-radius: 9999px;
+        background-color: rgb(134 239 172);
+        box-shadow: 0 0 0.75rem rgb(34 197 94 / 0.75);
+    }
+
+    .status-pill-red::before {
+        content: "";
+        height: 0.45rem;
+        width: 0.45rem;
+        border-radius: 9999px;
+        background-color: rgb(239 68 68);
+        box-shadow: 0 0 0.75rem rgb(239 68 68 / 0.75);
+    }
+
+    dialog {
+        margin: auto;
+        padding: 0;
+        border: none;
+        background: transparent;
+        max-width: 90vw;
+        max-height: 90vh;
+        overflow: auto;
+    }
+
+    .studies-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 20px;
+    }
+
+    .regular-title {
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: white;
+    }
+
+    /* The components above that write their colors out, on the light theme (the others read the palette, see @layer base). */
+    :root[data-theme="light"] .app-shell {
+        background-image: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 45%, #e2e8f0 100%);
+    }
+
+    :root[data-theme="light"] .glass-panel {
+        border-color: rgb(100 116 139 / 0.2);
+        background: linear-gradient(145deg, rgb(255 255 255 / 0.92), rgb(255 255 255 / 0.75));
+        box-shadow: 0 10px 30px rgb(15 23 42 / 0.08),
+        inset 0 1px 0 rgb(255 255 255 / 0.6);
+    }
+
+    :root[data-theme="light"] .status-pill {
+        border-color: rgb(3 105 161 / 0.3);
+        background: rgb(14 165 233 / 0.12);
+        color: rgb(7 89 133); /* sky-800 */
+    }
+
+    :root[data-theme="light"] .regular-title {
+        color: var(--color-white);
+    }
+
+    .study-card {
+        @apply rounded-xl border border-slate-700/50 bg-slate-800/40 p-4 transition-all duration-200;
+        backdrop-filter: blur(4px);
+    }
+
+    .study-card:hover {
+        @apply border-slate-500/70 bg-slate-800/60 shadow-lg;
+    }
+
+    .field-group {
+        @apply flex justify-between border-b border-slate-700/50 py-2;
+    }
+
+    .field-label {
+        @apply text-slate-400 text-sm font-medium;
+    }
+
+    .field-value {
+        @apply text-slate-200 text-sm;
+    }
+
+    .table-cell {
+        @apply py-3 px-4 text-slate-300;
+    }
+
+    .table-cell-sm {
+        @apply py-2 px-3 text-slate-300 text-sm;
+    }
+
+    .table-header {
+        @apply text-left py-3 px-4 text-slate-300 font-semibold text-sm;
+    }
+
+    .table-row-header {
+        @apply border-b border-slate-700/50;
+    }
+
+    .table-row {
+        @apply border-b border-slate-700/30 hover:bg-slate-800/30 transition-colors;
+    }
+
+    .switch {
+        @apply relative inline-flex items-center cursor-pointer;
+    }
+
+    .switch input {
+        @apply sr-only;
+    }
+
+    .switch-track {
+        @apply w-11 h-6 bg-slate-600 rounded-full transition-colors;
+    }
+
+    .switch-thumb {
+        @apply absolute left-1 top-1 w-4 h-4 bg-white rounded-full transition-transform;
+    }
+
+    .switch input:checked ~ .switch-track {
+        @apply bg-sky-500;
+    }
+
+    .switch input:checked ~ .switch-thumb {
+        @apply translate-x-5;
+    }
+
+    /* A switch that cannot be changed: not allowed, or locked by another one (the token's metadata read access). */
+    .switch:has(input:disabled) {
+        @apply cursor-not-allowed opacity-50;
+    }
+
+    .btn-primary {
+        @apply rounded-md bg-sky-500 px-6 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-sky-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500 transition-colors cursor-pointer;
+    }
+
+    /* The quiet button beside a primary one: Cancel of the confirmation dialog (partials/confirm_dialog.html). */
+    .btn-secondary {
+        @apply rounded-md border border-white/15 px-5 py-2.5 text-sm font-semibold text-slate-200 transition hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500 cursor-pointer;
+    }
+
+    .btn-primary-red {
+        @apply rounded-md bg-red-600 px-6 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-red-700 focus-visible:outline-red-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500 transition-colors cursor-pointer;
+    }
+
+    /* The curation level of an album (Album.CurationState), in the colors of the medals: the swatch is the metal itself
+       (partials/curation_swatch.html, the dot of the pill), the pill (partials/curation_badge.html) a tint of it.
+       Fixed colors rather than the palette, which the light theme remaps: only the text darkens on a light background. */
+    .curation-bronze {
+        --curation-hi: #e8a96f;
+        --curation: #b8742f;
+        --curation-lo: #7a4618;
+        --curation-text: #e9ae78;
+    }
+
+    .curation-silver {
+        --curation-hi: #f4f6f9;
+        --curation: #b9c0ca;
+        --curation-lo: #7c8591;
+        --curation-text: #d9dee5;
+    }
+
+    .curation-gold {
+        --curation-hi: #fde68a;
+        --curation: #d9a823;
+        --curation-lo: #946c0c;
+        --curation-text: #f4cf5d;
+    }
+
+    :root[data-theme="light"] .curation-bronze {
+        --curation-text: #8a4a14;
+    }
+
+    :root[data-theme="light"] .curation-silver {
+        --curation-text: #4b5563;
+    }
+
+    :root[data-theme="light"] .curation-gold {
+        --curation-text: #7c5a00;
+    }
+
+    .curation-swatch {
+        background: linear-gradient(135deg, var(--curation-hi), var(--curation) 55%, var(--curation-lo));
+        box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.15);
+    }
+
+    .curation-pill {
+        border-color: color-mix(in oklab, var(--curation) 50%, transparent);
+        background: color-mix(in oklab, var(--curation) 14%, transparent);
+        color: var(--curation-text);
+    }
+
+    .tiny-badge-blue {
+        @apply text-xs bg-primary-500/20 text-primary-300 px-2 py-1 rounded-full;
+    }
+
+    .tiny-badge-green {
+        @apply text-xs bg-accent-500/20 text-accent-300 px-2 py-1 rounded-full;
+    }
+
+    .tiny-badge-amber {
+        @apply text-xs bg-amber-500/20 text-amber-300 px-2 py-1 rounded-full;
+    }
+
+    .secondary-text {
+        @apply text-slate-400;
+    }
+
+    /* Buttons every row of a list repeats (PERF-01): one class here rather than twenty utilities on each of the 300 buttons of a page. */
+    .copy-button {
+        @apply inline-flex shrink-0 cursor-pointer items-center rounded p-0.5 align-middle text-slate-500 transition hover:bg-white/10 hover:text-sky-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400;
+    }
+
+    .row-icon-button {
+        @apply rounded-md p-2 transition hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400;
+    }
+
+    /* Edit and delete buttons of a row of albums or projects; the color stays on the button. */
+    .row-action {
+        @apply inline-flex cursor-pointer items-center justify-center rounded-md p-1.5 transition hover:bg-white/5;
+    }
+
+    /* The star of an album ({% favorite_button %}); padding and color stay on the button. */
+    .favorite-toggle {
+        @apply inline-flex cursor-pointer rounded-md transition hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-sky-400;
+    }
+
+    /* A column of the studies table folded under the patient ID on phones. */
+    .study-cell {
+        @apply hidden px-4 py-4 text-slate-300 sm:table-cell;
+    }
+
+    /* The series of a study, under its row: pinned to the visible part of the table when it scrolls sideways (phones);
+       max-w = 100vw minus the page and panel padding. */
+    .study-series {
+        @apply sticky left-4 max-w-[calc(100vw-7.25rem)] text-sm text-slate-400 sm:max-w-[calc(100vw-9.5rem)] lg:max-w-[calc(100vw-10.5rem)];
+    }
+
+  /* --- Gestion des accès (albums / projets) --- */
+
+  .kind-badge {
+    @apply inline-flex rounded-full border border-white/15 bg-white/5 px-2 py-0.5 text-xs font-medium text-slate-400;
+  }
+
+    #drop-zone.drag-over {
+        outline: 4px dashed #0ea5e9;
+        outline-offset: -4px;
+        background-color: rgba(14, 165, 233, 0.38);
+        transition: background-color 0.3s ease;
+    }
+
+    #progress-bar {
+        transition: width 0.3s ease;
+    }
+
+    #progress-bar.indeterminate {
+        animation: progressPulse 1.5s ease-in-out infinite;
+    }
+
+    @keyframes progressPulse {
+        0%, 100% {
+            opacity: 1;
+        }
+        50% {
+            opacity: 0.5;
+        }
+    }
+
+    .btn-add-album {
+        cursor: pointer;
+        opacity: 1;
+        transition: opacity 0.2s, color 0.2s;
+    }
+
+    .btn-add-album.disabled {
+        cursor: not-allowed;
+        opacity: 0.4;
+        pointer-events: none;
+    }
+
+    @keyframes slideDown {
+        from {
+            opacity: 0;
+            transform: translateY(-100%);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    /* No `forwards` fill: it would pin opacity to 1 and block the toast's fade-out (`opacity-0`). */
+    .animate-slideDown {
+        animation: slideDown 0.4s ease-out;
+    }
+}
+
+/**
+  * A catch-all path to Django template files, JavaScript, and Python files
+  * that contain Tailwind CSS classes and will be scanned by Tailwind to generate the final CSS file.
+  *
+  * If your final CSS file is not being updated after code changes, you may want to broaden or narrow
+  * the scope of this path.
+  */
+@source "../../../**/*.{html,py,js}";
+
+/**
+  * Tom Select (steward picker) themed to match the dark slate inputs.
+  * Kept OUTSIDE @layer on purpose: Tom Select's CDN CSS is unlayered, and
+  * unlayered styles always beat layered ones. Each selector below is also
+  * given a higher specificity than Tom Select's matching rule, so these win
+  * regardless of stylesheet load order.
+  */
+.ts-wrapper .ts-control {
+    background-color: rgb(15 23 42 / 0.5); /* slate-900/50 */
+    border: 1px solid rgb(255 255 255 / 0.1); /* white/10 */
+    border-radius: 0.5rem;
+    color: white;
+    padding: 0.5rem 0.75rem;
+    box-shadow: none;
+}
+
+.ts-wrapper.focus .ts-control {
+    border-color: #0ea5e9; /* sky-500 */
+    box-shadow: 0 0 0 1px #0ea5e9;
+}
+
+.ts-wrapper .ts-control > input,
+.ts-wrapper .ts-control > input::placeholder {
+    color: white;
+}
+
+.ts-wrapper.multi .ts-control .item {
+    background-color: rgb(14 165 233 / 0.25); /* sky-500/25 */
+    color: white;
+    border: 1px solid rgb(14 165 233 / 0.3);
+    border-radius: 0.375rem;
+}
+
+.ts-wrapper .ts-dropdown {
+    background-color: #0f172a; /* slate-900 */
+    border: 1px solid rgb(255 255 255 / 0.1);
+    color: #e2e8f0; /* slate-200 */
+}
+
+.ts-wrapper .ts-dropdown .option.active,
+.ts-wrapper .ts-dropdown .option:hover {
+    background-color: rgb(14 165 233 / 0.25);
+    color: white;
+}
+
+.ts-wrapper .ts-dropdown .no-results {
+    color: #64748b; /* slate-500 */
+}
+
+/* The same picker on the light theme: :root[data-theme] adds to the specificity of the rules above, which it beats. */
+:root[data-theme="light"] .ts-wrapper .ts-control {
+    background-color: #fff;
+    border-color: rgb(15 23 42 / 0.15);
+    color: #0f172a; /* slate-900 */
+}
+
+:root[data-theme="light"] .ts-wrapper.focus .ts-control {
+    border-color: #0ea5e9; /* sky-500 */
+}
+
+:root[data-theme="light"] .ts-wrapper .ts-control > input,
+:root[data-theme="light"] .ts-wrapper .ts-control > input::placeholder {
+    color: #0f172a;
+}
+
+:root[data-theme="light"] .ts-wrapper.multi .ts-control .item {
+    background-color: rgb(14 165 233 / 0.15);
+    color: #0c4a6e; /* sky-900 */
+    border-color: rgb(14 165 233 / 0.35);
+}
+
+:root[data-theme="light"] .ts-wrapper .ts-dropdown {
+    background-color: #fff;
+    border-color: rgb(15 23 42 / 0.12);
+    color: #1e293b; /* slate-800 */
+}
+
+:root[data-theme="light"] .ts-wrapper .ts-dropdown .option.active,
+:root[data-theme="light"] .ts-wrapper .ts-dropdown .option:hover {
+    background-color: rgb(14 165 233 / 0.15);
+    color: #0f172a;
+}
+
+.btn-locked {
+    cursor: not-allowed;
+    opacity: 0.4;
+    pointer-events: auto
+}
+.btn-locked:hover {
+    background-color: transparent;
+    color: inherit;
+}
+

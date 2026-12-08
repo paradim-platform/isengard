@@ -1,0 +1,25 @@
+{% extends 'partials/token_created_dialog.html' %}
+{% load i18n %}
+
+{% block tokens_url %}{% url 'album_tokens' album_id=album.album_id %}{% endblock %}
+
+{% block subtitle %}{{ token.description }} · {{ album.name }}{% endblock %}
+
+{% block badges %}
+    {% if token.can_read %}
+        <span class="rounded-full bg-sky-500/15 px-2.5 py-1 font-medium text-sky-300">{% translate "Read" %} · QIDO-RS, WADO-RS</span>
+    {% elif token.can_read_metadata %}
+        <span class="rounded-full bg-amber-500/15 px-2.5 py-1 font-medium text-amber-300">{% translate "Metadata" %} · QIDO-RS, WADO-RS …/metadata</span>
+    {% endif %}
+    {% if token.can_write %}
+        <span class="rounded-full bg-violet-500/15 px-2.5 py-1 font-medium text-violet-300">{% translate "Write" %} · STOW-RS</span>
+    {% endif %}
+    {% if token.album.parent_id and token.can_read or token.album.parent_id and token.can_read_metadata %}
+        <span class="rounded-full bg-white/10 px-2.5 py-1 font-medium text-slate-300">{% if token.reads_parent_albums %}{% translate "This album and its parent albums" %}{% else %}{% translate "This album only" %}{% endif %}</span>
+    {% endif %}
+{% endblock %}
+
+{% block endpoint %}
+    {% translate "DICOMweb URL" as url_label %}
+    {% include 'partials/token_copy_field.html' with field_id='dicomwebUrl' label=url_label value=dicomweb_url %}
+{% endblock %}

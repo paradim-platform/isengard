@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block content %}
+  <section class="space-y-6">
+    <div class="border-b border-white/10 pb-6">
+      <h2 class="text-2xl font-semibold text-white">{% translate "Search studies" %}</h2>
+      <p class="mt-2 max-w-2xl text-sm text-slate-300">
+        {% translate "Find a patient or a study in every album you can see, by patient ID, patient name, study description or accession number." %}
+        {% translate "The modality and date filters also search on their own." %}
+      </p>
+    </div>
+
+    {# method="get": the URL holds the query, which works without JS. HTMX swaps the results as the user types. #}
+    <form id="study-search" method="get" role="search"
+          hx-get="{% url 'search_studies' %}"
+          hx-target="#search-results"
+          hx-swap="outerHTML"
+          hx-trigger="submit, input changed delay:300ms from:input[name='q'], change from:input[type='date'], change from:input[name='modality']"
+          hx-replace-url="true"
+          class="flex flex-col gap-3">
+      <div class="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+        <div class="relative w-full sm:max-w-lg">
+          <svg class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-4.35-4.35M17 10.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0Z"/>
+          </svg>
+          <input type="search" name="q" value="{{ query }}" data-shortcut-focus aria-keyshortcuts="/" autofocus autocomplete="off"
+                 placeholder="{% translate 'e.g. DOE John, 12345, CT thorax…' %}"
+                 aria-label="{% translate 'Search studies' %}"
+                 class="w-full rounded-lg border border-white/10 bg-white/5 py-2 pl-9 pr-3 text-sm text-white placeholder-slate-500 focus:border-sky-400 focus:outline-none">
+        </div>
+        <div class="flex items-center gap-2">
+          <input type="date" name="date_from" value="{{ filters.date_from|date:'Y-m-d' }}" aria-label="{% translate 'Study date from' %}"
+                 class="rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white [color-scheme:dark] focus:border-sky-400 focus:outline-none">
+          <span class="text-sm text-slate-500">{% translate "to" context "date range" %}</span>
+          <input type="date" name="date_to" value="{{ filters.date_to|date:'Y-m-d' }}" aria-label="{% translate 'Study date to' %}"
+                 class="rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white [color-scheme:dark] focus:border-sky-400 focus:outline-none">
+        </div>
+        <a href="{% url 'search_studies' %}" class="text-sm text-sky-400 hover:text-sky-300">{% translate "Clear filters" %}</a>
+      </div>
+      {% if modalities %}
+      {# The modalities of the albums the user sees; a study matches with a series of one of those ticked. #}
+      <fieldset class="flex flex-wrap items-center gap-2">
+        <legend class="sr-only">{% translate "Modalities" %}</legend>
+        <span class="text-xs uppercase text-slate-400">{% translate "Modalities" %}</span>
+        {% for modality in modalities %}
+        <label class="cursor-pointer">
+          <input type="checkbox" name="modality" value="{{ modality }}" class="peer sr-only" {% if modality in filters.modalities %}checked{% endif %}>
+          <span class="inline-block rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs font-semibold text-slate-300 transition hover:bg-white/10 peer-checked:border-sky-400 peer-checked:bg-sky-500/20 peer-checked:text-sky-200 peer-focus-visible:ring-2 peer-focus-visible:ring-sky-400">{{ modality }}</span>
+        </label>
+        {% endfor %}
+      </fieldset>
+      {% endif %}
+      {# No-JS fallback: if HTMX doesn't load, this button still submits the form. #}
+      <noscript>
+        <button type="submit" class="rounded-lg bg-sky-500 px-4 py-2 text-sm font-semibold text-white">{% translate "Search" %}</button>
+      </noscript>
+    </form>
+
+    {% include "partials/search_results.html" %}
+  </section>
+{% endblock %}

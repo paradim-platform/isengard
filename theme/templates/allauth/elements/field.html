@@ -1,0 +1,53 @@
+{% load allauth %}
+{{ attrs.errors }}
+<div class="space-y-2">
+    {% if attrs.type == "textarea" %}
+        <label for="{{ attrs.id }}" class="block text-sm font-medium text-slate-200">
+            {% slot label %}
+            {% endslot %}
+        </label>
+        <textarea {% if attrs.required %}required{% endif %}
+                  {% if attrs.rows %}rows="{{ attrs.rows }}"{% endif %}
+                  {% if attrs.disabled %}disabled{% endif %}
+                  {% if attrs.readonly %}readonly{% endif %}
+                  {% if attrs.checked %}checked{% endif %}
+                  {% if attrs.name %}name="{{ attrs.name }}"{% endif %}
+                  {% if attrs.id %}id="{{ attrs.id }}"{% endif %}
+                  {% if attrs.placeholder %}placeholder="{{ attrs.placeholder }}"{% endif %}
+                  class="w-full rounded-md border border-white/10 bg-white/10 px-3 py-2.5 text-white outline-none ring-sky-400/40 transition placeholder:text-slate-500 focus:border-sky-300 focus:ring-4">{% slot value %}{% endslot %}</textarea>
+    {% else %}
+        {% if attrs.type != "checkbox" and attrs.type != "radio" %}
+            <label for="{{ attrs.id }}" class="block text-sm font-medium text-slate-200">
+                {% slot label %}
+                {% endslot %}
+            </label>
+        {% endif %}
+        <input {% if attrs.required %}required{% endif %}
+               {% if attrs.disabled %}disabled{% endif %}
+               {% if attrs.readonly %}readonly{% endif %}
+               {% if attrs.checked %}checked{% endif %}
+               {% if attrs.name %}name="{{ attrs.name }}"{% endif %}
+               {% if attrs.id %}id="{{ attrs.id }}"{% endif %}
+               {% if attrs.placeholder %}placeholder="{{ attrs.placeholder }}"{% endif %}
+               {% if attrs.autocomplete %}autocomplete="{{ attrs.autocomplete }}"{% endif %}
+               {% if attrs.value is not None %}value="{{ attrs.value }}"{% endif %}
+               type="{{ attrs.type }}"
+               {% if attrs.type == "checkbox" or attrs.type == "radio" %}
+                 class="h-4 w-4 rounded border-white/20 bg-white/10 text-sky-500 focus:ring-sky-400"
+               {% else %}
+                 class="w-full rounded-md border border-white/10 bg-white/10 px-3 py-2.5 text-white outline-none ring-sky-400/40 transition placeholder:text-slate-500 focus:border-sky-300 focus:ring-4"
+               {% endif %}>
+        {% if attrs.type == "checkbox" or attrs.type == "radio" %}
+            <label for="{{ attrs.id }}" class="text-sm text-slate-300">
+                {% slot label %}
+                {% endslot %}
+            </label>
+        {% endif %}
+    {% endif %}
+    {% if slots.help_text %}
+        <span class="text-xs text-slate-500">
+            {% slot help_text %}
+            {% endslot %}
+        </span>
+    {% endif %}
+</div>

@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="halo" cx="256" cy="214" r="240" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#0ea5e9" stop-opacity="0.24"/>
+      <stop offset="0.6" stop-color="#0ea5e9" stop-opacity="0.05"/>
+      <stop offset="1" stop-color="#0ea5e9" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="4" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+
+  </defs>
+  <circle cx="256" cy="214" r="240" fill="url(#halo)"/>
+
+  <ellipse cx="256" cy="214" rx="172" ry="130" fill="#1e293b" stroke="#64748b" stroke-width="3"/>
+  <ellipse cx="256" cy="214" rx="158" ry="116" fill="#334155" fill-opacity="0.7"/>
+  <ellipse cx="300" cy="170" rx="44" ry="30" fill="#0f172a" fill-opacity="0.6"/>
+  <circle cx="256" cy="302" r="22" fill="#94a3b8" fill-opacity="0.55"/><circle cx="256" cy="296" r="6" fill="#1e293b"/>
+  <circle cx="268" cy="264" r="10" fill="#94a3b8" fill-opacity="0.5"/>
+  <path d="M118 176 C134 124 214 108 262 128 C282 148 264 182 232 198 C204 214 192 252 162 266 C130 254 110 214 118 176 Z" fill="#22c55e" fill-opacity="0.35" stroke="#86efac" stroke-width="3"/>
+  <circle cx="188" cy="168" r="16" fill="#ef4444" fill-opacity="0.4" stroke="#fca5a5" stroke-width="2.5"/>
+  <path d="M350 146 C384 152 406 186 400 224 C382 218 358 198 346 176 C342 162 342 150 350 146 Z" fill="#0ea5e9" fill-opacity="0.35" stroke="#7dd3fc" stroke-width="3"/>
+  <ellipse cx="204" cy="266" rx="20" ry="30" transform="rotate(20 204 266)" fill="#f59e0b" fill-opacity="0.35" stroke="#fbbf24" stroke-width="3"/>
+  <ellipse cx="312" cy="266" rx="20" ry="30" transform="rotate(-20 312 266)" fill="#f59e0b" fill-opacity="0.35" stroke="#fbbf24" stroke-width="3"/>
+  <g opacity="0.7">
+    <circle cx="426" cy="66" r="24" fill="none" stroke="#7dd3fc" stroke-opacity="0.5" stroke-width="1.5"/>
+    <path d="M426.0 32.0 L433.8 58.2 L460.0 66.0 L433.8 73.8 L426.0 100.0 L418.2 73.8 L392.0 66.0 L418.2 58.2 Z" fill="#7dd3fc" fill-opacity="0.35" stroke="#7dd3fc" stroke-width="1.5"/>
+    <path d="M426 32 L432 60 L426 66 L420 60 Z" fill="#e0f2fe"/>
+  </g>
+
+  <rect x="184" y="420" width="144" height="54" rx="27" fill="#0ea5e9" fill-opacity="0.2" stroke="#7dd3fc" stroke-opacity="0.5" stroke-width="2"/>
+  <text x="256" y="458" text-anchor="middle" font-family="Avenir Next, Helvetica Neue, Arial" font-weight="700" font-size="32" letter-spacing="4" fill="#e0f2fe">SEG</text>
+</svg>

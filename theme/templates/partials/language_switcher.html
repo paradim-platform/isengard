@@ -1,0 +1,30 @@
+{% load i18n icons %}
+{% comment %}
+  Language picker of the header. Posts to Django's set_language view, which stores the choice in the language cookie
+  and redirects back to this page (it only follows a `next` URL of this site).
+{% endcomment %}
+{% get_current_language as current_language %}
+{% get_available_languages as available_languages %}
+{% get_language_info_list for available_languages as languages %}
+<form action="{% url 'set_language' %}" method="post" class="relative" id="language-switcher">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+    <label for="language-select" class="sr-only">{% translate "Language" %}</label>
+    <select id="language-select"
+            name="language"
+            onchange="this.form.submit()"
+            class="cursor-pointer appearance-none rounded-lg border border-white/15 bg-slate-900/50 py-1.5 pl-3 pr-7 text-xs font-semibold text-slate-300 transition hover:bg-white/10 focus:border-sky-500 focus:outline-none focus:ring-1 focus:ring-sky-500">
+        {% for language in languages %}
+            <option class="bg-slate-800 text-white" value="{{ language.code }}" lang="{{ language.code }}" {% if language.code == current_language %}selected{% endif %}>
+                {{ language.name_local|capfirst }}
+            </option>
+        {% endfor %}
+    </select>
+    <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-2">
+        {% icon "chevron-down" "h-3.5 w-3.5 text-slate-400" %}
+    </div>
+    {# No-JS fallback: without onchange, this button submits the choice. #}
+    <noscript>
+        <button type="submit" class="ml-1 text-xs font-semibold text-sky-400">{% translate "Apply" %}</button>
+    </noscript>
+</form>

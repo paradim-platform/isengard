@@ -1,0 +1,21 @@
+{% load i18n sorting %}
+{# Swapped whole by the filter form and the sortable headers, so the headers show the current sort. #}
+<div id="projects-table" class="overflow-hidden rounded-lg border border-white/10">
+  {# Part of the filter form (form attribute): typing a search keeps the sort chosen from the headers. #}
+  <input type="hidden" name="sort" value="{{ sort }}" form="project-filters">
+  <div class="relative overflow-x-auto">
+    <table class="min-w-full divide-y divide-white/10 text-left text-sm">
+      <thead class="bg-white/5 text-xs uppercase text-slate-400" hx-boost="true" hx-target="#projects-table" hx-swap="outerHTML show:none">
+        <tr>
+          {% sortable_th _("Name") "name" sort %}
+          {% sortable_th _("Description") "description" sort %}
+          {% sortable_th _("Albums") "albums" sort %}
+          {% sortable_th _("Visibility") "visibility" sort %}
+          {% sortable_th _("Last updated") "updated" sort %}
+          <th scope="col" class="px-4 py-3 font-semibold"><span class="sr-only">{% translate "Actions" %}</span></th>
+        </tr>
+      </thead>
+      {% include "partials/project_rows.html" %}
+    </table>
+  </div>
+</div>

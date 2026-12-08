@@ -1,0 +1,18 @@
+{% comment %}Show the institutional name rather than the raw "Microsoft" label.{% endcomment %}
+{% if attrs.provider_id == "microsoft" %}
+    {% with provider_label="Université Laval" %}
+        <li>
+            <a title="{{ provider_label }}" href="{{ attrs.href }}"
+               class="inline-flex w-full items-center justify-center gap-2 rounded-md border border-white/10 bg-white/5 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-white/10">
+                {{ provider_label }}
+            </a>
+        </li>
+    {% endwith %}
+{% else %}
+    <li>
+        <a title="{{ attrs.name }}" href="{{ attrs.href }}"
+           class="inline-flex w-full items-center justify-center gap-2 rounded-md border border-white/10 bg-white/5 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-white/10">
+            {{ attrs.name }}
+        </a>
+    </li>
+{% endif %}

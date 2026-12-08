@@ -1,0 +1,9 @@
+{% load i18n %}
+{# The scope of the reads of a token of a sub-album (Token.reads_parent_albums). Expects `token` with its album; nothing for a root album or a token that reads nothing. #}
+{% if token.album.parent_id and token.can_read or token.album.parent_id and token.can_read_metadata %}
+    {% if token.reads_parent_albums %}
+    <span class="text-xs rounded-full bg-white/10 px-2 py-1 text-slate-300" title="{% translate 'Also reads the studies this sub-album shows from its parent albums' %}">{% translate "+ parent albums" %}</span>
+    {% else %}
+    <span class="text-xs rounded-full bg-white/10 px-2 py-1 text-slate-300" title="{% translate 'Reads the studies of this sub-album only' %}">{% translate "This album only" %}</span>
+    {% endif %}
+{% endif %}

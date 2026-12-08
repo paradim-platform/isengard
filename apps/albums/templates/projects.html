@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block content %}
+  <section class="space-y-6">
+    <div class="flex flex-col gap-4 border-b border-white/10 pb-6 sm:flex-row sm:items-end sm:justify-between">
+      <div>
+        <h2 class="text-2xl font-semibold text-white">{% translate "Projects" %}</h2>
+      </div>
+      <a href="{% url 'create_project' %}"
+         class="inline-flex items-center justify-center gap-2 rounded-lg bg-sky-500 px-4 py-2 text-sm font-semibold text-white transition hover:bg-sky-400 focus:outline-none focus:ring-2 focus:ring-sky-400 focus:ring-offset-2 focus:ring-offset-slate-900">
+        + {% translate "New project" %}
+      </a>
+    </div>
+
+    {% if favorite_albums %}
+    <nav aria-labelledby="favorite-albums-title">
+      <h3 id="favorite-albums-title" class="text-xs font-semibold uppercase tracking-wide text-slate-400">{% translate "Favorite albums" %}</h3>
+      <ul class="mt-2 flex flex-wrap gap-2">
+        {% for album in favorite_albums %}
+        <li>
+          <a href="{% url 'album_studies' album.album_id %}"
+             class="inline-flex max-w-full items-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-sm transition hover:border-sky-400/60 hover:bg-white/10">
+            <svg class="h-3.5 w-3.5 shrink-0 text-amber-400" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M11.48 3.499a.562.562 0 0 1 1.04 0l2.125 5.111a.563.563 0 0 0 .475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 0 0-.182.557l1.285 5.385a.562.562 0 0 1-.84.61l-4.725-2.885a.562.562 0 0 0-.586 0L6.982 20.54a.562.562 0 0 1-.84-.61l1.285-5.386a.562.562 0 0 0-.182-.557l-4.204-3.602a.562.562 0 0 1 .321-.988l5.518-.442a.563.563 0 0 0 .475-.345L11.48 3.5Z" />
+            </svg>
+            <span class="truncate text-slate-400">{{ album.project.name }} ›</span>
+            <span class="truncate font-medium text-sky-300">{{ album.name }}</span>
+          </a>
+        </li>
+        {% endfor %}
+      </ul>
+    </nav>
+    {% endif %}
+
+    {# Filter bar. method="get": the URL holds the state, which works without JS. The sort is set by the table headers. #}
+    <form id="project-filters" method="get"
+          hx-get="{% url 'list_projects' %}"
+          hx-target="#projects-table"
+          hx-swap="outerHTML"
+          hx-trigger="submit, change from:select, keyup delay:300ms from:input[name='search']"
+          hx-push-url="true"
+          class="flex flex-col gap-3 sm:flex-row sm:items-center">
+      <input type="search" name="search" value="{{ search }}" data-shortcut-focus aria-keyshortcuts="/" placeholder="{% translate 'Search by name…' %}"
+             class="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-sky-400 focus:outline-none sm:max-w-xs">
+
+      <select name="visibility"
+              class="rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white focus:border-sky-400 focus:outline-none">
+        <option class="bg-slate-800 text-white" value="" {% if visibility == "" %}selected{% endif %}>{% translate "All visibility" %}</option>
+        <option class="bg-slate-800 text-white" value="public" {% if visibility == "public" %}selected{% endif %}>{% translate "Public" %}</option>
+        <option class="bg-slate-800 text-white" value="private" {% if visibility == "private" %}selected{% endif %}>{% translate "Private" %}</option>
+      </select>
+
+      {# No-JS fallback: if HTMX doesn't load, this button still submits the form. #}
+      <noscript>
+        <button type="submit" class="rounded-lg bg-sky-500 px-4 py-2 text-sm font-semibold text-white">{% translate "Apply" %}</button>
+      </noscript>
+    </form>
+
+    {% include "partials/project_table.html" %}
+  </section>
+{% endblock %}

@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="halo" cx="256" cy="214" r="240" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#0ea5e9" stop-opacity="0.24"/>
+      <stop offset="0.6" stop-color="#0ea5e9" stop-opacity="0.05"/>
+      <stop offset="1" stop-color="#0ea5e9" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="stored" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#020617"/>
+      <stop offset="1" stop-color="#f8fafc"/>
+    </linearGradient>
+    <linearGradient id="real" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#1e1b4b"/>
+      <stop offset="0.35" stop-color="#b45309"/>
+      <stop offset="0.7" stop-color="#f59e0b"/>
+      <stop offset="1" stop-color="#fef3c7"/>
+    </linearGradient>
+  </defs>
+  <circle cx="256" cy="214" r="240" fill="url(#halo)"/>
+
+  <rect x="80" y="58" width="352" height="300" rx="14" fill="#0f172a" stroke="#7dd3fc" stroke-opacity="0.6" stroke-width="3"/>
+  <!-- the scales: stored values (grey) and the quantity they stand for (here an SUV) -->
+  <rect x="160" y="300" width="244" height="14" rx="4" fill="url(#stored)" stroke="#475569" stroke-width="1.5"/>
+  <rect x="128" y="96" width="14" height="196" rx="4" fill="url(#real)" stroke="#475569" stroke-width="1.5"/>
+  <g stroke="#475569" stroke-width="2">
+    <path d="M160 292 L404 292 M160 292 L160 96"/>
+  </g>
+  <g fill="none" stroke="#334155" stroke-width="1.5" stroke-dasharray="4 6">
+    <path d="M160 243 H404 M160 194 H404 M160 145 H404 M221 292 V96 M282 292 V96 M343 292 V96"/>
+  </g>
+  <!-- the mapping: value = slope × stored + intercept -->
+  <path d="M160 278 L404 112" fill="none" stroke="#fbbf24" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="160" cy="278" r="6" fill="#fbbf24"/>
+  <!-- one pixel, read through it -->
+  <path d="M330 300 L330 162.4 L148 162.4" fill="none" stroke="#7dd3fc" stroke-width="2.5" stroke-dasharray="6 5"/>
+  <circle cx="330" cy="162.4" r="7" fill="#020617" stroke="#7dd3fc" stroke-width="3"/>
+  <rect x="320" y="298" width="20" height="18" rx="3" fill="none" stroke="#7dd3fc" stroke-width="2.5"/>
+  <g font-family="Avenir Next, Helvetica Neue, Arial" font-weight="600" font-size="15" letter-spacing="1" fill="#94a3b8">
+    <text x="160" y="338">0</text>
+    <text x="404" y="338" text-anchor="end">4095</text>
+    <text x="135" y="86" text-anchor="middle" fill="#fbbf24" font-weight="700">SUV</text>
+  </g>
+  <text x="400" y="88" text-anchor="end" font-family="Avenir Next, Helvetica Neue, Arial" font-weight="600" font-size="15" letter-spacing="1" fill="#cbd5e1">y = m·x + b</text>
+
+  <rect x="184" y="420" width="144" height="54" rx="27" fill="#0ea5e9" fill-opacity="0.2" stroke="#7dd3fc" stroke-opacity="0.5" stroke-width="2"/>
+  <text x="256" y="458" text-anchor="middle" font-family="Avenir Next, Helvetica Neue, Arial" font-weight="700" font-size="32" letter-spacing="4" fill="#e0f2fe">RWV</text>
+</svg>

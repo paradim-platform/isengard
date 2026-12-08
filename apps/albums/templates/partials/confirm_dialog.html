@@ -1,0 +1,26 @@
+{% load i18n %}
+{# The page's confirmation dialog, in the Isengard theme rather than the browser's window.confirm: revoke a token, delete an album or a project, remove series. #}
+{# Opened by post_form.js, for a button with data-confirm (and the optional data-confirm-title and data-confirm-label, on it or an ancestor such as the table of a list) or an element with hx-confirm. #}
+{# The texts below are the defaults; the script puts the button's own in place, and restores these on each opening. #}
+<dialog id="confirm-dialog" aria-labelledby="confirm-dialog-title" aria-describedby="confirm-dialog-message"
+        data-default-title="{% translate 'Please confirm' %}" data-default-label="{% translate 'Confirm' %}"
+        class="w-full max-w-md rounded-2xl bg-slate-900 backdrop:bg-slate-950/70 backdrop:backdrop-blur-sm">
+    <form method="dialog" class="glass-panel space-y-5 p-6">
+        <div class="flex items-start gap-3">
+            <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-red-500/15 text-red-400">
+                <svg fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="h-5 w-5" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126ZM12 15.75h.007v.008H12v-.008Z" />
+                </svg>
+            </div>
+            <div class="min-w-0">
+                <h2 id="confirm-dialog-title" class="text-lg font-semibold text-white">{% translate "Please confirm" %}</h2>
+                <p id="confirm-dialog-message" class="mt-1 break-words text-sm text-slate-300"></p>
+            </div>
+        </div>
+        {# Cancel has the focus: Enter alone never confirms. Escape and a click beside the panel cancel too (post_form.js). #}
+        <div class="flex justify-end gap-3 border-t border-white/10 pt-4">
+            <button type="submit" value="cancel" autofocus class="btn-secondary">{% translate "Cancel" %}</button>
+            <button type="submit" value="confirm" id="confirm-dialog-confirm" class="btn-primary-red">{% translate "Confirm" %}</button>
+        </div>
+    </form>
+</dialog>

@@ -1,0 +1,111 @@
+{% load i18n external_viewer buttons icons markup %}
+{% external_viewer_enabled as show_external_viewer %}
+{# One page of the study rows of the album page, in the table of study_rows.html or appended to it by the infinite scroll. #}
+{# IDs come from the study, not the loop: the counter restarts on each page. #}
+{# nested: the studies of a patient of the patient view (patient_studies.html), without the patient columns, the date first. #}
+{% translate 'Open the study in the viewer' as viewer_label %}
+{% translate 'Show the DICOM tags of the study' as tags_label %}
+{% translate 'Series of the study' as series_label %}
+{% translate 'Loading series…' as loading_series %}
+{% dedent %}
+{% for item in content %}
+{% with study=item.study series_uids=item.series_uids series_orthanc_ids=item.series_orthanc_ids%}
+<tr class="group cursor-pointer transition hover:bg-white/5 aria-expanded:bg-white/5"
+    aria-expanded="false"
+    aria-controls="study-series-{{ study.pk }}"
+    onclick="toggleStudy(this)">
+    <td class="px-4 py-4 text-slate-300">
+        <label onclick="event.stopPropagation();"><input type="checkbox"
+                      id="select-switch-{{ study.pk }}"
+                      autocomplete="off"
+                      data-study-id="{{ study.uid }}"
+                      data-study-orthanc-id="{{ study.orthanc_id }}"
+                      data-patient-id="{{ study.patient_id }}"
+                      data-series-ids="{{ series_uids|join:',' }}"
+                      data-series-orthanc-ids="{{ series_orthanc_ids|join:',' }}"></label>
+    </td>
+    {% if nested %}
+    <td class="px-4 py-4">
+        <span class="whitespace-nowrap font-medium text-white transition group-hover:text-sky-300">{{ study.date|date:"j F Y"|default:"—" }}</span>
+        {# Phones: the columns hidden below sm, stacked under the date. #}
+        <div class="mt-1 space-y-0.5 text-xs text-slate-400 sm:hidden">
+            <p>
+                {{ item.modalities|join:", "|default:"—" }} ·
+                {% blocktranslate count count=study.nb_of_series|default:0 %}{{ count }} series{% plural %}{{ count }} series{% endblocktranslate %}
+            </p>
+            <p class="line-clamp-2">{% if study.description %}{{ study.description }} {% copy_button study.description %}{% else %}<span class="italic">{% translate "No description" %}</span>{% endif %}</p>
+        </div>
+    </td>
+    {% else %}
+    <td class="px-4 py-4">
+        {# Hashed patient IDs and names (64 hex digits, nothing to wrap on) would widen their column and push the others out: cut with an ellipsis, the whole value in the tooltip and the copy button. nowrap keeps the button on the line of its value when the column narrows. #}
+        <span class="whitespace-nowrap"><span class="inline-block max-w-32 truncate align-bottom font-medium text-white transition group-hover:text-sky-300 sm:max-w-48"{% if study.patient_id %} title="{{ study.patient_id }}"{% endif %}>{{ study.patient_id|default:"—" }}</span>{% if study.patient_id %} {% copy_button study.patient_id %}{% endif %}</span>
+        {# Phones: the columns hidden below sm, stacked under the patient ID. #}
+        <div class="mt-1 space-y-0.5 text-xs text-slate-400 sm:hidden">
+            <p class="whitespace-nowrap text-sm text-slate-300">{% if study.patient_name %}<span class="inline-block max-w-32 truncate align-bottom" title="{{ study.patient_name }}">{{ study.patient_name }}</span> {% copy_button study.patient_name %}{% else %}—{% endif %}</p>
+            <p>
+                {{ study.date|date:"j F Y"|default:"—" }} · {{ item.modalities|join:", "|default:"—" }} ·
+                {% blocktranslate count count=study.nb_of_series|default:0 %}{{ count }} series{% plural %}{{ count }} series{% endblocktranslate %}
+            </p>
+            <p class="line-clamp-2">{% if study.description %}{{ study.description }} {% copy_button study.description %}{% else %}<span class="italic">{% translate "No description" %}</span>{% endif %}</p>
+        </div>
+    </td>
+    <td class="study-cell">{% if study.patient_name %}<span class="whitespace-nowrap"><span class="inline-block max-w-48 truncate align-bottom" title="{{ study.patient_name }}">{{ study.patient_name }}</span> {% copy_button study.patient_name %}</span>{% else %}—{% endif %}</td>
+    <td class="study-cell">{{ study.date|date:"j F Y"|default:"—" }}</td>
+    {% endif %}
+    <td class="study-cell">{% if study.description %}{{ study.description }} {% copy_button study.description %}{% else %}<span class="italic">{% translate "No description" %}</span>{% endif %}</td>
+    <td class="study-cell">{{ item.modalities|join:", "|default:"—" }}</td>
+    <td class="study-cell">{{ study.nb_of_series|default:"0" }}</td>
+    <td class="px-2 py-2 text-slate-400">
+        <div class="flex items-center justify-end gap-0.5">
+        {# The whole study in the viewer, as this album shows it, without expanding it first. The click stops here: the row would expand. #}
+        {% if show_external_viewer %}
+        <a href="{% url 'open_viewer' album_id=album.album_id study_id=study.orthanc_id %}" target="_blank" rel="noopener"
+           onclick="event.stopPropagation()"
+           title="{{ viewer_label }}" aria-label="{{ viewer_label }}"
+           class="study-viewer row-icon-button hover:text-sky-300">
+            {% icon "eye" "h-4 w-4" %}
+        </a>
+        {% endif %}
+        {# The DICOM tags of every series of the study, as this album shows them, in the current tab. #}
+        <a href="{% url 'study_tags' album_id=album.album_id study_id=study.orthanc_id %}{% if filters.own_only %}?own=1{% endif %}"
+           onclick="event.stopPropagation()"
+           title="{{ tags_label }}" aria-label="{{ tags_label }}"
+           class="study-tags row-icon-button hover:text-sky-300">
+            {% icon "tag" "h-4 w-4" %}
+        </a>
+        {# The keyboard way to expand the study: the row itself is not focusable. #}
+        <button type="button"
+                class="study-toggle row-icon-button hover:text-white"
+                aria-expanded="false"
+                aria-controls="study-series-{{ study.pk }}"
+                aria-label="{{ series_label }}"
+                onclick="event.stopPropagation(); toggleStudy(this.closest('tr'))">
+            {% icon "chevron-down" "h-4 w-4 transition-transform group-aria-expanded:rotate-180" %}
+        </button>
+        </div>
+    </td>
+</tr>
+{# Accordion of the study: its series are fetched the first time it is expanded. #}
+<tr id="study-series-{{ study.pk }}" class="hidden">
+    <td colspan="{% if nested %}6{% else %}8{% endif %}" class="bg-black/20 px-4 py-4">
+        {# .study-series (styles.css) pins it to the visible part of the table; album_studies.html marks it loaded, or shows the error, after the request. #}
+        <div hx-get="{% url 'study_series' album_id=album.album_id study_id=study.orthanc_id %}{% if filters.own_only %}?own=1{% endif %}" hx-trigger="expand" hx-swap="innerHTML" class="study-series">
+            {{ loading_series }}
+        </div>
+    </td>
+</tr>
+{% endwith %}
+{% endfor %}
+{% enddedent %}
+{% if next_page_url %}
+{# Infinite scroll: replaced by the next page (and its own last row) when it scrolls into view, or on click after a failed load. #}
+<tr hx-get="{{ next_page_url }}"
+    hx-trigger="intersect once, click"
+    hx-swap="outerHTML"
+    hx-on::after-request="if (!event.detail.successful) { this.querySelector('td').textContent = this.dataset.errorText; }"
+    data-error-text="{% translate 'Unable to load more studies. Click to retry.' %}"
+    class="cursor-pointer">
+    <td colspan="{% if nested %}6{% else %}8{% endif %}" class="px-4 py-4 text-center text-sm text-slate-400">{% translate "Loading more studies…" %}</td>
+</tr>
+{% endif %}

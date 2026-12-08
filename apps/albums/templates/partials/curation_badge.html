@@ -1,0 +1,9 @@
+{% load i18n %}
+{# The curation level of an album (Album.CurationState), as a pill in the color of its medal (.curation-* in styles.css). Expects `album`; nothing when unset. #}
+{% if album.curation_state %}
+<span data-curation-state="{{ album.curation_state }}" title="{% translate 'Curation level of the data of this album' %}"
+      class="curation-{{ album.curation_state }} curation-pill inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-xs font-semibold">
+    <span class="curation-swatch h-2 w-2 rounded-full" aria-hidden="true"></span>
+    {{ album.get_curation_state_display }}
+</span>
+{% endif %}

@@ -1,0 +1,182 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block content %}
+<div class="space-y-6">
+    <div>
+        <h1 class="regular-title">{% blocktranslate with name=album.name %}{{ name }} : Create New Token{% endblocktranslate %}</h1>
+        <p class="secondary-text">{% translate "Create a new token specifically for this album." %}</p>
+    </div>
+
+    <form id="create-token-form" hx-post="{% url 'create_token' album_id=album.album_id %}" hx-target="#token-dialog-container" hx-swap="innerHTML"
+          hx-on::before-swap="if (event.detail.xhr.status === 400) { event.detail.shouldSwap = true; event.detail.isError = false; }"
+       class="space-y-6">
+
+        {% csrf_token %}
+
+        {% for field in form %}
+            {% if field.name not in 'can_read can_read_metadata can_write reads_parent_albums' %}
+                {% include 'partials/token_form_field.html' %}
+            {% endif %}
+        {% endfor %}
+            <div class="space-y-3">
+        <label class="block text-sm font-medium text-slate-200">{% translate "Permissions" %}</label>
+
+        {# The read accesses the user may give (services.tokens.read_access); the others are disabled, with the permission they need. #}
+        <div class="flex items-center justify-between gap-4 p-3 rounded-lg border border-white/10 bg-slate-800/30">
+            <div>
+                <span class="text-slate-300">{% translate "Read access" %}</span>
+                <p class="text-xs text-slate-500">
+                    {% if form.access.read %}
+                        {% translate "QIDO-RS and WADO-RS: whole studies, series, instances, frames and rendered images." %}
+                    {% else %}
+                        {% translate "Requires the Download permission on this album." %}
+                    {% endif %}
+                </p>
+            </div>
+            <label class="switch">
+                {{ form.can_read }}
+                <div class="switch-track"></div>
+                <div class="switch-thumb"></div>
+            </label>
+        </div>
+
+        <div class="flex items-center justify-between gap-4 p-3 rounded-lg border border-white/10 bg-slate-800/30">
+            <div>
+                <span class="text-slate-300">{% translate "Metadata read access" %}</span>
+                <p class="text-xs text-slate-500">
+                    {% if form.access.metadata %}
+                        {% translate "QIDO-RS and the three WADO-RS metadata resources only: never the images." %}
+                        <span id="metadata-included" hidden>{% translate "Included in read access." %}</span>
+                    {% else %}
+                        {% translate "Requires the Metadata access permission on this album." %}
+                    {% endif %}
+                </p>
+            </div>
+            <label class="switch">
+                {{ form.can_read_metadata }}
+                <div class="switch-track"></div>
+                <div class="switch-thumb"></div>
+            </label>
+        </div>
+
+        {# The scope of the reads of a token of a sub-album whose parents the user sees (Token.reads_parent_albums). #}
+        {# The parent albums are offered when the user holds the read access chosen on each of them too; otherwise this album only. #}
+        {% if form.reads_parent_albums %}
+        <fieldset id="token-scope" class="space-y-2 rounded-lg border border-white/10 bg-slate-800/30 p-3"
+                  data-read-with-parents="{{ form.access.read_with_parents|yesno:'1,' }}" data-metadata-with-parents="{{ form.access.metadata_with_parents|yesno:'1,' }}">
+            <legend class="sr-only">{{ form.reads_parent_albums.label }}</legend>
+            <span class="text-slate-300" aria-hidden="true">{{ form.reads_parent_albums.label }}</span>
+            <div class="grid gap-2 sm:grid-cols-2">
+                {% for choice in form.reads_parent_albums %}
+                <label class="flex cursor-pointer items-start gap-3 rounded-lg border border-white/10 bg-slate-900/40 p-3 transition hover:border-sky-500/40 has-[:checked]:border-sky-500/60 has-[:checked]:bg-sky-500/10 has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-50">
+                    <input type="radio" name="{{ choice.data.name }}" value="{{ choice.data.value }}" id="{{ choice.id_for_label }}" {% if choice.data.selected %}checked{% endif %}
+                           {% if choice.data.value == '1' %}data-with-parents{% endif %}
+                           class="mt-0.5 h-4 w-4 border-white/20 bg-slate-800 text-sky-500 focus:ring-sky-500 focus:ring-offset-0">
+                    <span>
+                        <span class="block text-sm text-slate-200">{{ choice.choice_label }}</span>
+                        <span class="block text-xs text-slate-500">
+                            {% if choice.data.value == '1' %}
+                                {% translate "Also the studies this sub-album shows from its parent albums." %}
+                            {% else %}
+                                {% translate "Only the studies of this sub-album itself." %}
+                            {% endif %}
+                        </span>
+                    </span>
+                </label>
+                {% endfor %}
+            </div>
+            <p id="scope-read-reason" class="text-xs text-amber-300" hidden>{% translate "Reading the parent albums requires the Download permission on each of them: the token is limited to this album." %}</p>
+            <p id="scope-metadata-reason" class="text-xs text-amber-300" hidden>{% translate "Reading the metadata of the parent albums requires the Metadata access permission on each of them: the token is limited to this album." %}</p>
+            <p id="scope-no-read" class="text-xs text-slate-500" hidden>{% translate "Only for a token with read or metadata read access." %}</p>
+        </fieldset>
+        {% endif %}
+
+        {# A frozen album or a folder never receives series: no write access (apps.albums.services.tokens). #}
+        {% if not album.series_locked %}
+        <div class="flex items-center justify-between gap-4 p-3 rounded-lg border border-white/10 bg-slate-800/30">
+            <div>
+                <span class="text-slate-300">{% translate "Write access" %}</span>
+                <p class="text-xs text-slate-500">{% translate "STOW-RS: store DICOM instances in this album." %}</p>
+            </div>
+            <label class="switch">
+                {{ form.can_write }}
+                <div class="switch-track"></div>
+                <div class="switch-thumb"></div>
+            </label>
+        </div>
+        {% endif %}
+
+        <div id="token-dialog-container"></div>
+
+    </div>
+        <div class="flex items-center justify-end gap-x-4 pt-4 border-t border-white/10">
+            <a href="{% url 'album_tokens' album_id=album.album_id %}" class="text-sm font-semibold leading-6 text-white hover:text-sky-300">
+                {% translate "Cancel" %}
+            </a>
+            <button type="submit" class="btn-primary disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-sky-500"
+                    {% if not form.can_read.value and not form.can_read_metadata.value and not form.can_write.value %}disabled{% endif %}>
+                {% translate "Create Token" %}
+            </button>
+        </div>
+    </form>
+</div>
+
+<script>
+  (function () {
+    // Read access includes metadata read access: while it is on, the metadata switch is on and locked, and gets its own
+    // value back when it is turned off. A locked switch is not submitted: read access is enough. The button waits for a permission.
+    const form = document.getElementById('create-token-form');
+    const read = form.elements.can_read;
+    const metadata = form.elements.can_read_metadata;
+    const write = form.elements.can_write;
+    const included = document.getElementById('metadata-included');
+    const allowed = !metadata.disabled;
+    let own = metadata.checked;
+
+    // The scope of a token of a sub-album: the parent albums need the chosen read access on each of them. When it is
+    // missing, "this album only" is chosen and the other option locked, with the reason; a write-only token reads nothing.
+    const scope = document.getElementById('token-scope');
+    const withParents = scope && scope.querySelector('[data-with-parents]');
+    const albumOnly = scope && scope.querySelector('input[type=radio]:not([data-with-parents])');
+    let wantsParents = withParents && withParents.checked;
+
+    function updateScope() {
+      if (!scope) return;
+      const reads = read.checked || metadata.checked;
+      const parentsAllowed = read.checked ? scope.dataset.readWithParents === '1' : scope.dataset.metadataWithParents === '1';
+      // The user's own choice, kept while an option is locked and given back when it unlocks.
+      if (!withParents.disabled) wantsParents = withParents.checked;
+      withParents.disabled = !reads || !parentsAllowed;
+      albumOnly.disabled = !reads;
+      if (withParents.disabled) {
+        albumOnly.checked = true;
+      } else if (wantsParents) {
+        withParents.checked = true;
+      }
+      document.getElementById('scope-read-reason').hidden = !(read.checked && !parentsAllowed);
+      document.getElementById('scope-metadata-reason').hidden = !(!read.checked && metadata.checked && !parentsAllowed);
+      document.getElementById('scope-no-read').hidden = reads;
+    }
+
+    function update() {
+      if (allowed && read.checked) {
+        if (!metadata.disabled) own = metadata.checked;
+        metadata.checked = true;
+        metadata.disabled = true;
+      } else if (allowed && metadata.disabled) {
+        metadata.checked = own;
+        metadata.disabled = false;
+      }
+      if (included) included.hidden = !(allowed && read.checked);
+      form.querySelector('[type=submit]').disabled = !read.checked && !metadata.checked && !(write && write.checked);
+      updateScope();
+    }
+
+    form.addEventListener('change', update);
+    update();
+  })();
+</script>
+
+
+{% endblock %}

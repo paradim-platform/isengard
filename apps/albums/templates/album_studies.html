@@ -1,0 +1,693 @@
+{% extends "base.html" %}
+{% load i18n external_viewer buttons categories icons markdown static %}
+
+{% block content %}
+<div style="display: none;">
+    {% include "partials/upload_results.html" with failed_files=failed_files %}
+</div>
+<section class="space-y-6">
+    {% for job in pending_uploads %}
+    {# FEAT-01: an upload this page does not drive (closed or reloaded page, another tab). What its batches stored stays. #}
+    <div data-pending-upload-notice class="flex flex-col gap-3 rounded-lg border border-amber-300/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-100 sm:flex-row sm:items-center sm:justify-between" role="status">
+        <p>{% blocktranslate trimmed with processed=job.processed_files total=job.total_files failed=job.failed_count started=job.created_at|date:"j F Y H:i" %}
+            An upload started on {{ started }} is still running in another tab, or was interrupted: {{ processed }} of {{ total }} files processed, {{ failed }} failed.
+        {% endblocktranslate %}</p>
+        <div class="flex shrink-0 gap-2">
+            <button type="button" data-pending-upload="{{ job.upload_id }}" data-action="keep" class="rounded-md bg-slate-700 px-3 py-1.5 text-white hover:bg-slate-600">{% translate "Keep what was sent" %}</button>
+            <button type="button" data-pending-upload="{{ job.upload_id }}" data-action="cancel" class="rounded-md bg-red-500/80 px-3 py-1.5 text-white hover:bg-red-500">{% translate "Cancel it" %}</button>
+        </div>
+    </div>
+    {% endfor %}
+    <div class="border-b border-white/10 pb-6">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+                <a href="{% url 'list_project_albums' project_id %}"
+                   class="text-sm text-sky-400 hover:text-sky-300">← {% translate "Back to albums" %}</a>
+                <div class="mt-2 flex items-center gap-2">
+                    {% category_icon album "h-5 w-5 text-sky-300" %}
+                    <h2 class="text-2xl font-semibold text-white">{{ album.name }}</h2>
+                    {% copy_button album.name %}
+                    {% favorite_button album is_favorite %}
+                    {% include "partials/frozen_badge.html" %}
+                    {% include "partials/curation_badge.html" %}
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+                {# The whole album in the external viewer (apps/external_viewer), in a new tab. #}
+                {% external_viewer_enabled as show_external_viewer %}
+                {% if show_external_viewer %}
+                <a href="{% url 'launch_external_viewer' album.album_id %}" target="_blank" rel="noopener" title="{% translate 'Open every study of this album in the external viewer' %}"
+                class="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-sky-500 px-4 py-2 text-sm font-semibold text-white transition hover:bg-sky-400">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="h-4 w-4" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 0 1 0-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178Z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
+                    </svg>
+                    {% translate "Open in external viewer" %}
+                </a>
+                {% endif %}
+                <a {% if can_create_subalbum %}href="{% url 'create_sub_album' album.album_id %}"{% else %}role="link" aria-disabled="true" tabindex="-1" title="{% translate 'You need the Create sub-album permission on this album' %}"{% endif %}
+                class="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-white/15 px-4 py-2 text-sm font-semibold text-white transition hover:bg-white/10 {% if not can_create_subalbum %}btn-locked{% endif %}">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="h-4 w-4" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                    </svg>
+                    {% translate "New sub-album" %}
+                </a>
+                {# A snapshot of the album, whose studies never change (apps.albums.services.freeze); a frozen album is not frozen again, a folder has nothing to freeze. #}
+                {% if is_admin and not album.series_locked %}
+                <a href="{% url 'freeze_album' album.album_id %}" title="{% translate 'Create a frozen copy of this album, whose studies never change' %}"
+                class="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-white/15 px-4 py-2 text-sm font-semibold text-white transition hover:bg-white/10">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="h-4 w-4" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 1 0-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 0 0 2.25-2.25v-6.75a2.25 2.25 0 0 0-2.25-2.25H6.75a2.25 2.25 0 0 0-2.25 2.25v6.75a2.25 2.25 0 0 0 2.25 2.25Z" />
+                    </svg>
+                    {% translate "Freeze" %}
+                </a>
+                {% endif %}
+                {# A new album of the project with this album's series, and its parents' if asked (apps.albums.services.album_duplication): the project stewards only. #}
+                {% if is_project_admin and not album.is_folder %}
+                <a href="{% url 'duplicate_album' album.album_id %}" title="{% translate 'Create a new album of this project with the studies of this album' %}"
+                class="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-white/15 px-4 py-2 text-sm font-semibold text-white transition hover:bg-white/10">
+                    {% icon "duplicate" "h-4 w-4" %}
+                    {% translate "Duplicate" %}
+                </a>
+                {% endif %}
+                {# One page for the details (whoever manages the settings) and the members (whoever manages them) of the album. #}
+                <a {% if can_manage_settings or can_manage_members %}href="{% url 'edit_album' album.album_id %}?next={{ request.path|urlencode }}"{% else %}role="link" aria-disabled="true" tabindex="-1" title="{% translate 'You need the Manage settings or Manage members permission on this album' %}"{% endif %}
+                class="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-white/15 px-4 py-2 text-sm font-semibold text-white transition hover:bg-white/10 {% if not can_manage_settings and not can_manage_members %}btn-locked{% endif %}">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="h-4 w-4" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.325.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 0 1 1.37.49l1.296 2.247a1.125 1.125 0 0 1-.26 1.431l-1.003.827c-.293.241-.438.613-.43.992a7.723 7.723 0 0 1 0 .255c-.008.378.137.75.43.991l1.004.827c.424.35.534.955.26 1.43l-1.298 2.247a1.125 1.125 0 0 1-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.47 6.47 0 0 1-.22.128c-.331.183-.581.495-.644.869l-.213 1.281c-.09.543-.56.94-1.11.94h-2.594c-.55 0-1.019-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 0 1-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 0 1-1.369-.49l-1.297-2.247a1.125 1.125 0 0 1 .26-1.431l1.004-.827c.292-.24.437-.613.43-.991a6.932 6.932 0 0 1 0-.255c.007-.38-.138-.751-.43-.992l-1.004-.827a1.125 1.125 0 0 1-.26-1.43l1.297-2.247a1.125 1.125 0 0 1 1.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.086.22-.128.332-.183.582-.495.644-.869l.214-1.28Z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
+                    </svg>
+                    {% translate "Settings" %}
+                </a>
+                <a {% if can_create_token %}href="{% url 'album_tokens' album.album_id %}"{% else %}role="link" aria-disabled="true" tabindex="-1" title="{% translate 'You need the Create API token permission on this album' %}"{% endif %}
+                class="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-white/15 px-4 py-2 text-sm font-semibold text-white transition hover:bg-white/10 {% if not can_create_token %}btn-locked{% endif %}">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="h-4 w-4" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 5.25a3 3 0 0 1 3 3m3 0a6 6 0 0 1-7.029 5.912c-.563-.097-1.159.026-1.563.43L10.5 17.25H8.25v2.25H6v2.25H2.25v-2.818c0-.597.237-1.17.659-1.591l6.499-6.499c.404-.404.527-1 .43-1.563A6 6 0 1 1 21.75 8.25Z" />
+                    </svg>
+                    {% translate "DICOMweb tokens" %}
+                </a>
+            </div>
+        </div>
+
+        {# FEAT-06: restricted Markdown, folded past three lines (collapsible.js shows the toggle only when it is cut). #}
+        {% if album.description %}
+        <div class="mt-2 max-w-2xl text-sm text-slate-300">
+            <div data-collapsible id="album-description" class="line-clamp-3 space-y-1 [&_a]:text-sky-400 [&_a]:underline [&_a:hover]:text-sky-300 [&_code]:rounded [&_code]:bg-black/30 [&_code]:px-1 [&_ol]:list-decimal [&_ol]:pl-5 [&_p]:break-words [&_ul]:list-disc [&_ul]:pl-5">{{ album.description|markdown }}</div>
+            <div class="mt-1 flex items-center gap-2">
+                <button type="button" data-collapsible-toggle="album-description" hidden aria-expanded="false" aria-controls="album-description"
+                        data-more="{% translate 'Show more' %}" data-less="{% translate 'Show less' %}"
+                        class="cursor-pointer text-xs text-sky-400 hover:text-sky-300">{% translate "Show more" %}</button>
+                {% copy_button album.description %}
+            </div>
+        </div>
+        {% else %}
+        <p class="mt-2 text-sm italic text-slate-300">{% translate "No description" %}</p>
+        {% endif %}
+        {% with keywords=album.keywords.all %}
+        {% if keywords %}
+        <ul class="mt-3 flex flex-wrap gap-2" aria-label="{% translate 'Keywords' %}">
+            {% for keyword in keywords %}
+            <li><a href="{% url 'list_project_albums' project_id %}?keyword={{ keyword.name|urlencode }}" class="rounded-full bg-sky-500/15 px-2.5 py-0.5 text-xs font-medium text-sky-200 hover:bg-sky-500/25">{{ keyword.name }}</a></li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+        {% endwith %}
+        <dl class="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-sm text-slate-300">
+            {% if parent_album %}
+            <div class="flex gap-1">
+                <dt class="text-slate-400">{% translate "Sub-album of:" %}</dt>
+                <dd><a href="{% url 'album_studies' parent_album.album_id %}" class="text-sky-400 hover:text-sky-300">{{ parent_album.name }}</a></dd>
+            </div>
+            {% endif %}
+            {% if sub_albums %}
+            <div class="flex flex-wrap gap-x-1">
+                <dt class="text-slate-400">{% translate "Sub-albums:" %}</dt>
+                {% for sub_album in sub_albums %}
+                <dd><a href="{% url 'album_studies' sub_album.album_id %}" class="text-sky-400 hover:text-sky-300">{{ sub_album.name }}</a>{% if not forloop.last %},{% endif %}</dd>
+                {% endfor %}
+            </div>
+            {% endif %}
+            {% if album.license %}
+            <div class="flex gap-1">
+                <dt class="text-slate-400">{% translate "Licence:" %}</dt>
+                <dd>{% if album.license|slice:":8" == "https://" %}<a href="{{ album.license }}" target="_blank" rel="noopener noreferrer" class="text-sky-400 hover:text-sky-300">{{ album.license }}</a>{% else %}{{ album.license }}{% endif %}</dd>
+            </div>
+            {% endif %}
+            {% if album.reference %}
+            <div class="flex gap-1">
+                <dt class="text-slate-400">{% translate "Reference:" %}</dt>
+                <dd>{% with link=album.reference_url %}{% if link %}<a href="{{ link }}" target="_blank" rel="noopener noreferrer" class="text-sky-400 hover:text-sky-300">{{ album.reference }}</a>{% else %}{{ album.reference }}{% endif %}{% endwith %} {% copy_button album.reference %}</dd>
+            </div>
+            {% endif %}
+            {% if album.contact_email %}
+            <div class="flex gap-1">
+                <dt class="text-slate-400">{% translate "Contact:" %}</dt>
+                <dd><a href="mailto:{{ album.contact_email }}" class="text-sky-400 hover:text-sky-300">{{ album.contact_email }}</a></dd>
+            </div>
+            {% endif %}
+            <div class="flex gap-1">
+                <dt class="text-slate-400">{% translate "Public:" %}</dt>
+                <dd>{{ album.public|yesno:_("Yes,No") }}</dd>
+            </div>
+            <div class="flex gap-1">
+                <dt class="text-slate-400">{% translate "Category:" %}</dt>
+                <dd>{{ album.get_category_display|default:_("Uncategorized") }}</dd>
+            </div>
+            <div class="flex gap-1">
+                <dt class="text-slate-400">{% translate "Curation level:" %}</dt>
+                <dd class="inline-flex items-center gap-1.5">{% include "partials/curation_swatch.html" with decorative=True %}{{ album.get_curation_state_display|default:_("Not specified") }}</dd>
+            </div>
+            <div class="flex gap-1">
+                <dt class="text-slate-400">{% translate "Size:" %}</dt>
+                {# Read from Orthanc only when asked: a request per series, too costly to make on every visit of a large album. #}
+                <dd>
+                    <button type="button" hx-get="{% url 'album_storage' album.album_id %}" hx-target="closest dd" hx-swap="innerHTML" hx-disabled-elt="this"
+                            title="{% translate 'Ask Orthanc for the size and the number of instances of the series of the album' %}"
+                            class="cursor-pointer text-sky-400 hover:text-sky-300 disabled:cursor-wait disabled:text-slate-500">{% translate "Compute" %}</button>
+                </dd>
+            </div>
+            <div class="flex gap-1">
+                <dt class="text-slate-400">{% translate "Created:" %}</dt>
+                <dd>{{ album.created_at|date:"j F Y H:i" }}</dd>
+            </div>
+            <div class="flex gap-1">
+                <dt class="text-slate-400">{% translate "Last updated:" %}</dt>
+                <dd>{{ album.last_update|date:"j F Y H:i" }}</dd>
+            </div>
+        </dl>
+    </div>
+
+    <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <h3 class="text-lg font-semibold text-white">{% translate "Studies" %}</h3>
+            <div class="relative">
+                <!-- Actions on the selected series -->
+                <div class="inline-flex flex-wrap items-center gap-1 rounded-lg border border-white/10 bg-white/5 p-1">
+                    {% include "partials/album_buttons/add_to_album_button.html" %}
+                    {% include "partials/album_buttons/download_series_button.html" %}
+                    {% include "partials/album_buttons/series_tags_button.html" %}
+                    {% include "partials/album_buttons/copy_patient_ids_button.html" %}
+                    {% if not album.series_locked %}
+                    {% include "partials/album_buttons/remove_studies_button.html" %}
+                    {% endif %}
+                    <span id="selection-count" class="hidden px-2 text-xs font-medium text-sky-300" aria-live="polite"></span>
+                </div>
+
+                <!-- Box that contains Album list -->
+                <div id="album-list-box"
+                     class="hidden absolute left-0 top-full mt-2 z-50 w-80 max-w-[calc(100vw-2rem)] rounded-lg glass-panel border border-white/10 shadow-2xl p-4">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-sm font-semibold text-white">{% translate "Add to Album" %}</span>
+                        <button onclick="toggleAlbumList()"
+                                aria-label="{% translate 'Close' %}"
+                                class="text-slate-400 hover:text-white transition cursor-pointer">
+                            ✕
+                        </button>
+                    </div>
+
+                    <!-- Album list -->
+                    <div id="album-list" class="max-h-80 overflow-y-auto space-y-1">
+                        {% include "partials/select_album_list_to_copy_data.html" %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {# A frozen album or a folder never receives studies: no upload button nor form. #}
+        {% if not album.series_locked %}
+        <!-- Upload button -->
+        <button id="upload-dropdown-list-btn"
+                {% if not can_upload %}disabled aria-disabled="true"
+                    title="{% translate 'You need the Upload permission on this album' %}"{% endif %}
+                class="inline-flex items-center gap-2 cursor-pointer
+                    disabled:cursor-not-allowed disabled:opacity-40"
+                onclick="document.getElementById('upload-files-button').classList.toggle('hidden')">
+            {% translate "Upload" %}
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+            </svg>
+        </button>
+        {% endif %}
+    </div>
+
+    {% if can_upload %}
+    <!-- Upload files dropdown menu -->
+    {% include "partials/album_buttons/upload_files_button.html" %}
+    {% endif %}
+
+    {# Study filters. method="get": the URL holds the state, which works without JS. #}
+    <form id="study-filters"
+          method="get"
+          hx-get="{{ request.path }}"
+          hx-target="#studies-list"
+          hx-select="#studies-list"
+          hx-swap="outerHTML"
+          hx-trigger="input delay:300ms, submit"
+          hx-push-url="true"
+          class="flex flex-col gap-3">
+        <div class="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+            <input type="search" name="patient_id" value="{{ filters.patient_id }}" data-shortcut-focus aria-keyshortcuts="/" placeholder="{% translate 'Patient ID' %}" aria-label="{% translate 'Patient ID' %}"
+                   class="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-sky-400 focus:outline-none sm:w-40">
+            <input type="search" name="patient_name" value="{{ filters.patient_name }}" placeholder="{% translate 'Patient name' %}" aria-label="{% translate 'Patient name' %}"
+                   class="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-sky-400 focus:outline-none sm:w-48">
+            <div class="flex items-center gap-2">
+                <input type="date" name="date_from" value="{{ filters.date_from|date:'Y-m-d' }}" aria-label="{% translate 'Study date from' %}"
+                       class="min-w-0 flex-1 rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white [color-scheme:dark] focus:border-sky-400 focus:outline-none sm:flex-none">
+                <span class="text-sm text-slate-500">{% translate "to" context "date range" %}</span>
+                <input type="date" name="date_to" value="{{ filters.date_to|date:'Y-m-d' }}" aria-label="{% translate 'Study date to' %}"
+                       class="min-w-0 flex-1 rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white [color-scheme:dark] focus:border-sky-400 focus:outline-none sm:flex-none">
+            </div>
+            <input type="search" name="description" value="{{ filters.description }}" placeholder="{% translate 'Description' %}" aria-label="{% translate 'Description' %}"
+                   class="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-sky-400 focus:outline-none sm:w-56">
+            {# Keeps the view, which is not a filter: read from the list, which a switch of view swaps without reloading this form. #}
+            <a href="{{ request.path }}{% if patient_view %}?view=patients{% endif %}" data-clear-filters
+               onclick="this.search = document.querySelector('#studies-list input[name=view]') ? '?view=patients' : ''"
+               class="text-sm text-sky-400 hover:text-sky-300">{% translate "Clear filters" %}</a>
+        </div>
+
+        {% if album.parent_id %}
+        {# A sub-album also lists the series of its parent albums: this narrows the list to its own results. #}
+        <label class="inline-flex w-fit cursor-pointer items-center gap-2 text-sm text-slate-300">
+            <input type="checkbox" name="own" value="1" {% if filters.own_only %}checked{% endif %}
+                   class="h-4 w-4 rounded border-white/20 bg-slate-800 text-sky-500 focus:ring-sky-500 focus:ring-offset-0">
+            {% translate "Only the series of this album, without those of its parent albums" %}
+        </label>
+        {% endif %}
+
+        {% if album_modalities %}
+        <fieldset class="flex flex-wrap items-center gap-2">
+            <legend class="sr-only">{% translate "Modalities" %}</legend>
+            <span class="text-xs uppercase text-slate-400">{% translate "Modalities" %}</span>
+            {% for modality, count in album_modalities.items %}
+            <label class="cursor-pointer">
+                <input type="checkbox" name="modality" value="{{ modality }}" class="peer sr-only"
+                       {% if modality in filters.modalities %}checked{% endif %}>
+                {# The count is that of the whole album, whatever the other filters: the size of each modality at a glance. #}
+                <span class="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs font-semibold text-slate-300 transition hover:bg-white/10 peer-checked:border-sky-400 peer-checked:bg-sky-500/20 peer-checked:text-sky-200 peer-focus-visible:ring-2 peer-focus-visible:ring-sky-400">{{ modality }}
+                    <span class="font-normal text-slate-400" title="{% blocktranslate count count=count %}{{ count }} series{% plural %}{{ count }} series{% endblocktranslate %}">{{ count }}</span></span>
+            </label>
+            {% endfor %}
+        </fieldset>
+        {% endif %}
+
+        {# No-JS fallback: if HTMX doesn't load, this button still submits the form. #}
+        <noscript>
+            <button type="submit" class="rounded-lg bg-sky-500 px-4 py-2 text-sm font-semibold text-white">{% translate "Apply" %}</button>
+        </noscript>
+    </form>
+
+    {# Refreshed after an upload or a removal: hx-include keeps the current filters. data-own-only: the list shows the own series of the album only (renderSelection). #}
+    <div id="studies-list"
+        {% if filters.own_only %}data-own-only{% endif %}
+        {% if patient_view %}data-patient-view{% endif %}
+        hx-get="{{ request.path }}"
+        hx-include="#study-filters"
+        hx-trigger="refreshStudies from:body"
+        hx-select="#studies-list"
+        hx-swap="outerHTML"
+        hx-disinherit="*">
+        {# Part of the filter form (form attribute), and swapped with the list: the filters keep the sort chosen from the headers. #}
+        <input type="hidden" name="sort" value="{{ sort }}" form="study-filters">
+        {# The same, for the view (FEAT-07): the filters and the refresh after an upload or a removal keep it. #}
+        {% if patient_view %}<input type="hidden" name="view" value="patients" form="study-filters">{% endif %}
+        {# Inside the swapped list: the switch, the totals and the links always follow the filters in force. #}
+        <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
+            {% include "partials/view_switch.html" %}
+            {% if content %}
+            <p class="text-xs text-slate-400">
+                {# Patients, studies, series: from the widest to the narrowest, as on the project statistics. #}
+                {% blocktranslate count count=patient_count %}{{ count }} patient{% plural %}{{ count }} patients{% endblocktranslate %}
+                ·
+                {% blocktranslate count count=study_count %}{{ count }} study{% plural %}{{ count }} studies{% endblocktranslate %}
+                ·
+                {% blocktranslate count count=series_count %}{{ count }} series{% plural %}{{ count }} series{% endblocktranslate %}
+                {% if first_date %}
+                ·
+                {# The period the listed studies cover, from the earliest to the latest study date. #}
+                <span title="{% translate 'Dates of the earliest and latest listed studies' %}">{% if first_date == last_date %}{{ first_date|date:"j F Y" }}{% else %}{% blocktranslate with first=first_date|date:"j F Y" last=last_date|date:"j F Y" %}{{ first }} to {{ last }}{% endblocktranslate %}{% endif %}</span>
+                {% endif %}
+            </p>
+            {% endif %}
+            </div>
+            {% if content %}
+            {# The same rows in both formats: CSV for scripts, XLSX for Excel (dates and accents read right, no import step). #}
+            <div class="flex flex-wrap items-center gap-1">
+                {% translate "Export as CSV" as csv_label %}{% include "partials/export_link.html" with url_name="export_album_csv" label=csv_label %}
+                {% translate "Export as Excel" as xlsx_label %}{% include "partials/export_link.html" with url_name="export_album_xlsx" label=xlsx_label %}
+            </div>
+            {% endif %}
+        </div>
+        {% if next_page_url %}
+        {# The "select all" of the whole list: the select-all checkbox only covers the pages loaded so far. Shown by renderSelection #}
+        {# once every listed study is selected; data-url fetches every study of the list, with the filters it was rendered with. #}
+        <div id="select-whole-list" aria-live="polite" class="hidden mb-2 rounded-lg border border-sky-500/30 bg-sky-500/10 px-4 py-2 text-sm text-sky-100"
+             data-study-count="{{ study_count }}"
+             data-url="{% url 'album_study_selection' album.album_id %}?{{ request.GET.urlencode }}"
+             data-error-text="{% translate 'Unable to select the studies. Click to retry.' %}">
+            <span data-whole-list-offer>
+                <span data-listed-count></span>
+                <button type="button" data-select-whole-list class="cursor-pointer font-semibold text-sky-300 underline-offset-2 hover:text-sky-200 hover:underline disabled:cursor-wait disabled:text-slate-400">
+                    {% if patient_view %}{% if filters.active %}{% blocktranslate count count=patient_row_count %}Select the {{ count }} patient matching the filters{% plural %}Select all {{ count }} patients matching the filters{% endblocktranslate %}{% else %}{% blocktranslate count count=patient_row_count %}Select the {{ count }} patient of the album{% plural %}Select all {{ count }} patients of the album{% endblocktranslate %}{% endif %}
+                    {% elif filters.active %}{% blocktranslate count count=study_count %}Select the {{ count }} study matching the filters{% plural %}Select all {{ count }} studies matching the filters{% endblocktranslate %}{% else %}{% blocktranslate count count=study_count %}Select the {{ count }} study of the album{% plural %}Select all {{ count }} studies of the album{% endblocktranslate %}{% endif %}
+                </button>
+            </span>
+            <span data-whole-list-selected class="hidden">
+                {% if patient_view %}{% if filters.active %}{% blocktranslate count count=patient_row_count %}The {{ count }} patient matching the filters is selected.{% plural %}All {{ count }} patients matching the filters are selected.{% endblocktranslate %}{% else %}{% blocktranslate count count=patient_row_count %}The {{ count }} patient of the album is selected.{% plural %}All {{ count }} patients of the album are selected.{% endblocktranslate %}{% endif %}
+                {% elif filters.active %}{% blocktranslate count count=study_count %}The {{ count }} study matching the filters is selected.{% plural %}All {{ count }} studies matching the filters are selected.{% endblocktranslate %}{% else %}{% blocktranslate count count=study_count %}The {{ count }} study of the album is selected.{% plural %}All {{ count }} studies of the album are selected.{% endblocktranslate %}{% endif %}
+                <button type="button" data-clear-selection class="cursor-pointer font-semibold text-sky-300 underline-offset-2 hover:text-sky-200 hover:underline">{% translate "Clear the selection" %}</button>
+            </span>
+        </div>
+        {% endif %}
+        {% if patient_view %}{% include "partials/patient_rows.html" %}{% else %}{% include "partials/study_rows.html" %}{% endif %}
+    </div>
+</section>
+
+<script>
+    // The upload form and its file inputs are only rendered when the user has can_upload,
+    // so every reference to them below must tolerate a missing element.
+    const uploadDropdownListBtn = document.getElementById('upload-dropdown-list-btn');
+    const uploadFilesBtn = document.getElementById('upload-files-button');
+    const addToAlbumBtn = document.getElementById('add-to-album-btn');
+    const downloadSeriesBtn = document.getElementById('download-series-btn');
+    const albumListBox = document.getElementById('album-list-box');
+    const removeSeriessBtn = document.getElementById('remove-series-btn');
+    const seriesTagsBtn = document.getElementById('series-tags-btn');
+    const copyPatientIdsBtn = document.getElementById('copy-patient-ids-btn');
+    // Selected series of the album, uid -> Orthanc ID. A study checkbox (de)selects all its series,
+    // a series checkbox of an expanded study only its own; the checkboxes are then redrawn from the selection.
+    const selection = new Map();
+    const selectionCount = document.getElementById('selection-count');
+    // Size of the selection, next to the actions; __count__ is replaced by the number of series.
+    const selectionText = {
+        one: '{% translate "1 series selected" as text %}{{ text|escapejs }}',
+        many: '{% translate "__count__ series selected" as text %}{{ text|escapejs }}',
+    };
+    // Sentence of the "select all" banner before the whole list is selected; __count__ is replaced by the number of listed studies.
+    const listedStudiesText = '{% translate "The __count__ studies listed so far are selected." as text %}{{ text|escapejs }}';
+    // The same in the patient view (FEAT-07); __count__ is replaced by the number of listed patients.
+    const listedPatientsText = '{% translate "The __count__ patients listed so far are selected." as text %}{{ text|escapejs }}';
+    // The whole list selected from the banner (album_study_selection): every study matching the filters, those of the pages
+    // not loaded yet included, as {orthancId, patientId, series: [[uid, orthancId], ...]}. Null when the selection only
+    // covers listed studies. Tied to the #studies-list it was fetched for: a new list (filters, refresh) drops it.
+    let wholeList = null;
+    window.selectedSeries = [];
+    window.selectedSeriesOrthancIds = [];
+
+    function studySeries(studyCheckbox) {
+        const uids = studyCheckbox.dataset.seriesIds ? studyCheckbox.dataset.seriesIds.split(',') : [];
+        const orthancIds = studyCheckbox.dataset.seriesOrthancIds ? studyCheckbox.dataset.seriesOrthancIds.split(',') : [];
+        return uids.map((uid, i) => [uid, orthancIds[i]]);
+    }
+
+    // The listed studies of a patient row of the patient view and their series, as {orthancId, patientId, series}: the
+    // patient is selected without loading their rows. A row carries them (data-patient-studies, PatientRow.selection_json),
+    // or, past the budget of its page, the URL that returns them (data-patient-selection-url, album_study_selection with the
+    // filters of the page): null until loadPatientStudies fetched them, unless the whole list is selected, which holds them.
+    const patientCheckboxes = () => [...document.querySelectorAll('input[type="checkbox"][data-patient-row]')];
+    const patientStudiesCache = new WeakMap();
+    function patientStudies(patientCheckbox) {
+        if (!patientStudiesCache.has(patientCheckbox)) {
+            const patientId = patientCheckbox.dataset.patientId;
+            if (patientCheckbox.dataset.patientStudies) {
+                patientStudiesCache.set(patientCheckbox, JSON.parse(patientCheckbox.dataset.patientStudies).map(study => ({orthancId: study.orthanc_id, patientId, series: study.series})));
+            } else if (wholeList && wholeList.list === document.getElementById('studies-list')) {
+                patientStudiesCache.set(patientCheckbox, wholeList.studies.filter(study => study.patientId === patientId));
+            } else {
+                return null;
+            }
+        }
+        return patientStudiesCache.get(patientCheckbox);
+    }
+
+    // Fetches the studies of the patient rows that do not carry them; a row is disabled while its studies are fetched.
+    async function loadPatientStudies(checkboxes) {
+        await Promise.all(checkboxes.filter(checkbox => patientStudies(checkbox) === null).map(async checkbox => {
+            checkbox.disabled = true;
+            try {
+                const response = await fetch(checkbox.dataset.patientSelectionUrl, {headers: {'Accept': 'application/json'}});
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                const data = await response.json();
+                patientStudiesCache.set(checkbox, data.studies.map(study => ({orthancId: study.orthanc_id, patientId: study.patient_id, series: study.series})));
+            } finally {
+                checkbox.disabled = false;
+            }
+        }));
+    }
+
+    // The studies of the loaded rows, in the order of the table. In the patient view, every listed study of the listed
+    // patients, expanded or not: the rows of an expanded patient are the same studies, counted once. A patient whose
+    // studies are not loaded yet has none listed, but none of its series can be selected either, but through its expanded rows.
+    function listedStudies() {
+        const studies = new Map();
+        patientCheckboxes().forEach(checkbox => {
+            (patientStudies(checkbox) || []).forEach(study => studies.set(study.orthancId, study));
+        });
+        document.querySelectorAll('input[type="checkbox"][data-study-id]').forEach(checkbox => {
+            if (studies.has(checkbox.dataset.studyOrthancId)) return;
+            studies.set(checkbox.dataset.studyOrthancId, {
+                orthancId: checkbox.dataset.studyOrthancId,
+                patientId: checkbox.dataset.patientId,
+                series: studySeries(checkbox),
+            });
+        });
+        return [...studies.values()];
+    }
+
+    // A study or patient checkbox shows whether all, some or none of its series are selected.
+    function showSelectionOf(checkbox, series) {
+        const selectedCount = series.filter(([uid]) => selection.has(uid)).length;
+        checkbox.checked = series.length > 0 && selectedCount === series.length;
+        checkbox.indeterminate = selectedCount > 0 && selectedCount < series.length;
+    }
+
+    function renderSelection() {
+        if (wholeList && wholeList.list !== document.getElementById('studies-list')) wholeList = null;
+        const listed = listedStudies();
+        // The studies the selection may hold: the listed ones, or every study of the list once it is selected as a whole.
+        const studies = wholeList ? wholeList.studies : listed;
+
+        // Only the series of these studies stay selected: a series hidden by the filters
+        // (or no longer in the album) must not be downloaded, copied or removed unseen.
+        const selectableSeries = new Set(studies.flatMap(study => study.series.map(([uid]) => uid)));
+        for (const uid of selection.keys()) {
+            if (!selectableSeries.has(uid)) selection.delete(uid);
+        }
+
+        window.selectedSeries = [...selection.keys()];
+        window.selectedSeriesOrthancIds = [...selection.values()];
+
+        document.querySelectorAll('input[type="checkbox"][data-series-id]').forEach(checkbox => {
+            checkbox.checked = selection.has(checkbox.dataset.seriesId);
+        });
+        document.querySelectorAll('input[type="checkbox"][data-study-id]').forEach(checkbox => showSelectionOf(checkbox, studySeries(checkbox)));
+        patientCheckboxes().forEach(checkbox => showSelectionOf(checkbox, (patientStudies(checkbox) || []).flatMap(study => study.series)));
+        const listedSeries = listed.flatMap(study => study.series.map(([uid]) => uid));
+        const listedSelectedCount = listedSeries.filter(uid => selection.has(uid)).length;
+        const selectAll = document.getElementById('select-all-studies');
+        if (selectAll) {
+            selectAll.checked = listedSeries.length > 0 && listedSelectedCount === listedSeries.length;
+            selectAll.indeterminate = selection.size > 0 && !selectAll.checked;
+        }
+
+        // Every listed study selected, more to load: the banner offers the whole list, then tells it is selected.
+        const banner = document.getElementById('select-whole-list');
+        if (banner) {
+            const offer = !wholeList && selectAll?.checked && listed.length < Number(banner.dataset.studyCount);
+            const wholeSelected = wholeList !== null && selection.size === selectableSeries.size;
+            banner.classList.toggle('hidden', !offer && !wholeSelected);
+            banner.querySelector('[data-whole-list-offer]').classList.toggle('hidden', !offer);
+            banner.querySelector('[data-whole-list-selected]').classList.toggle('hidden', !wholeSelected);
+            banner.querySelector('[data-listed-count]').textContent = document.getElementById('studies-list').hasAttribute('data-patient-view')
+                ? listedPatientsText.replace('__count__', patientCheckboxes().length)
+                : listedStudiesText.replace('__count__', listed.length);
+        }
+
+        const hasSelection = selection.size > 0;
+        selectionCount.classList.toggle('hidden', !hasSelection);
+        selectionCount.textContent = selection.size === 1 ? selectionText.one : selectionText.many.replace('__count__', selection.size);
+        [addToAlbumBtn, downloadSeriesBtn, removeSeriessBtn].forEach(btn => {
+            if (!btn || btn.classList.contains('btn-locked')) return;
+            btn.classList.toggle('disabled', !hasSelection);
+        });
+
+        // The studies with a selected series, in the order of the table.
+        const selectedStudies = studies.filter(study => study.series.some(([uid]) => selection.has(uid)));
+
+        // Their patient IDs, once each.
+        const patientIds = [...new Set(selectedStudies.filter(study => study.patientId).map(study => study.patientId))];
+        if (patientIds.length) copyPatientIdsBtn.dataset.copyText = patientIds.join('\n');
+        else delete copyPatientIdsBtn.dataset.copyText;
+        copyPatientIdsBtn.classList.toggle('disabled', patientIds.length === 0);
+        copyPatientIdsBtn.setAttribute('aria-disabled', patientIds.length === 0);
+
+        // The tags explorer shows series of a single study: the whole study when all its series are selected, as the
+        // list shows it (without the inherited series under the own series filter).
+        const tagsStudy = selectedStudies.length === 1 ? selectedStudies[0] : null;
+        seriesTagsBtn.classList.toggle('disabled', !tagsStudy);
+        if (tagsStudy) {
+            const series = tagsStudy.series;
+            const selectedSeries = series.filter(([uid]) => selection.has(uid));
+            const ownOnly = document.getElementById('studies-list').hasAttribute('data-own-only');
+            const query = selectedSeries.length < series.length
+                ? '?' + new URLSearchParams(selectedSeries.map(([, orthancId]) => ['series', orthancId]))
+                : ownOnly ? '?own=1' : '';
+            seriesTagsBtn.href = seriesTagsBtn.dataset.urlTemplate.replace('__study__', encodeURIComponent(tagsStudy.orthancId)) + query;
+        } else {
+            seriesTagsBtn.removeAttribute('href');
+        }
+    }
+
+    document.addEventListener('change', function (e) {
+        const checkbox = e.target;
+
+        if (checkbox.matches('input[type="checkbox"][data-select-all]')) {
+            if (checkbox.checked) {
+                // Every listed patient's studies first, those its row does not carry included.
+                const list = document.getElementById('studies-list');
+                loadPatientStudies(patientCheckboxes())
+                    .then(() => {
+                        if (document.getElementById('studies-list') !== list) return;
+                        listedStudies().forEach(study => study.series.forEach(([uid, orthancId]) => selection.set(uid, orthancId)));
+                    })
+                    .catch(error => console.error('Unable to load the studies of the listed patients:', error))
+                    .finally(renderSelection);
+                return;
+            } else {
+                // Unticked, it clears the whole selection, the studies not loaded yet included.
+                selection.clear();
+                wholeList = null;
+            }
+        } else if (checkbox.matches('input[type="checkbox"][data-study-id]')) {
+            studySeries(checkbox).forEach(([uid, orthancId]) => {
+                if (checkbox.checked) selection.set(uid, orthancId);
+                else selection.delete(uid);
+            });
+        } else if (checkbox.matches('input[type="checkbox"][data-patient-row]')) {
+            const checked = checkbox.checked;
+            loadPatientStudies([checkbox])
+                .then(() => {
+                    if (!checkbox.isConnected) return;
+                    patientStudies(checkbox).forEach(study => study.series.forEach(([uid, orthancId]) => {
+                        if (checked) selection.set(uid, orthancId);
+                        else selection.delete(uid);
+                    }));
+                })
+                .catch(error => console.error('Unable to load the studies of the patient:', error))
+                .finally(renderSelection);
+            return;
+        } else if (checkbox.matches('input[type="checkbox"][data-series-id]')) {
+            if (checkbox.checked) selection.set(checkbox.dataset.seriesId, checkbox.dataset.seriesOrthancId);
+            else selection.delete(checkbox.dataset.seriesId);
+        } else {
+            return;
+        }
+
+        renderSelection();
+    });
+
+    // Freshly loaded series of an expanded study, or a refreshed study list, show the current selection.
+    document.addEventListener('htmx:afterSettle', renderSelection);
+
+    async function selectWholeList(button) {
+        const list = document.getElementById('studies-list');
+        const banner = document.getElementById('select-whole-list');
+        const label = button.textContent;
+        button.disabled = true;
+        try {
+            const response = await fetch(banner.dataset.url, {headers: {'Accept': 'application/json'}});
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+            const data = await response.json();
+            // Filters changed meanwhile: the studies fetched are no longer those listed.
+            if (document.getElementById('studies-list') !== list) return;
+            wholeList = {
+                list,
+                studies: data.studies.map(study => ({orthancId: study.orthanc_id, patientId: study.patient_id, series: study.series})),
+            };
+            wholeList.studies.forEach(study => study.series.forEach(([uid, orthancId]) => selection.set(uid, orthancId)));
+            renderSelection();
+        } catch (error) {
+            console.error('Unable to select the whole list:', error);
+            button.textContent = banner.dataset.errorText;
+            button.dataset.label = label;
+        } finally {
+            button.disabled = false;
+        }
+    }
+
+    document.addEventListener('click', (e) => {
+        const selectButton = e.target.closest('[data-select-whole-list]');
+        if (selectButton) {
+            if (selectButton.dataset.label) selectButton.textContent = selectButton.dataset.label;
+            selectWholeList(selectButton);
+        } else if (e.target.closest('[data-clear-selection]')) {
+            selection.clear();
+            wholeList = null;
+            renderSelection();
+        }
+    });
+
+    // A study row, or a patient row of the patient view: its accordion is loaded the first time it is expanded. A patient's
+    // has its own event, since the "expand" of a study inside bubbles up to it.
+    function toggleStudy(row) {
+        const accordion = document.getElementById(row.getAttribute('aria-controls'));
+        const expanded = row.getAttribute('aria-expanded') !== 'true';
+
+        row.setAttribute('aria-expanded', String(expanded));
+        row.querySelector('.study-toggle')?.setAttribute('aria-expanded', String(expanded));
+        accordion.classList.toggle('hidden', !expanded);
+
+        const content = accordion.querySelector('[hx-get]');
+        if (expanded && !content.dataset.loaded) {
+            htmx.trigger(content, content.classList.contains('patient-studies') ? 'expandPatient' : 'expand');
+        }
+    }
+
+    // The series of a study (.study-series of partials/study_page_rows.html), or the studies of a patient (.patient-studies of
+    // partials/patient_page_rows.html), loaded the first time it is expanded: one listener for every row rather than an
+    // hx-on attribute repeated on each.
+    document.body.addEventListener('htmx:afterRequest', (event) => {
+        const panel = event.detail.elt;
+        const ofStudy = panel.classList.contains('study-series');
+        if (!ofStudy && !panel.classList.contains('patient-studies')) return;
+        if (event.detail.successful) {
+            panel.dataset.loaded = 'true';
+            // A patient whose row does not carry its studies: fetched now, so that its checkbox follows its expanded rows.
+            const patientCheckbox = ofStudy ? null : panel.closest('tr').previousElementSibling?.querySelector('[data-patient-row]');
+            if (patientCheckbox) loadPatientStudies([patientCheckbox]).catch(error => console.error('Unable to load the studies of the patient:', error)).finally(renderSelection);
+        } else if (ofStudy) {
+            panel.textContent = '{% translate "Unable to load the series. Collapse and expand the study to retry." as series_error %}{{ series_error|escapejs }}';
+        } else {
+            panel.textContent = '{% translate "Unable to load the studies. Collapse and expand the patient to retry." as studies_error %}{{ studies_error|escapejs }}';
+        }
+    });
+
+    document.addEventListener('click', (e) => {
+        if (uploadDropdownListBtn && uploadFilesBtn
+            && !uploadDropdownListBtn.contains(e.target) && !uploadFilesBtn.contains(e.target)) {
+            uploadFilesBtn.classList.add('hidden');
+        }
+        if (addToAlbumBtn && albumListBox && !addToAlbumBtn.contains(e.target) && !albumListBox.contains(e.target)) {
+            albumListBox.classList.add('hidden');
+        }
+    });
+
+    function toggleAlbumList() {
+        albumListBox.classList.toggle('hidden');
+    }
+
+    removeSeriessBtn?.addEventListener('htmx:afterRequest', function (evt) {
+        if (!evt.detail.successful) return;
+
+        selection.clear();
+        wholeList = null;
+        renderSelection();
+
+        htmx.trigger(document.body, 'refreshStudies');
+    });
+
+</script>
+
+<script src="{% static 'js/collapsible.js' %}" defer></script>
+{% endblock %}

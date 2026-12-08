@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{# The DICOMweb tokens the user created, on every album (views/profile/dicomweb_tokens.py), laid out like the personal tokens (profile_tokens.html). #}
+{% block content %}
+  <div class="flex justify-between items-center gap-6 mb-6">
+    <div>
+      <h1 class="regular-title">{% translate "DICOMweb tokens" %}</h1>
+      {% url 'dicomweb-docs' as dicomweb_docs_url %}
+      <p class="mt-1 text-sm text-slate-400">{% blocktranslate trimmed %}The tokens you created to give DICOMweb clients access to an album through the <a href="{{ dicomweb_docs_url }}" class="text-sky-400 hover:underline">Isengard DICOMweb API</a>, on every album: where each one points to and what it may do. A revoked token stops working at once. To create one, open the tokens page of an album.{% endblocktranslate %}</p>
+    </div>
+
+      <label class="shrink-0 whitespace-nowrap"> {% translate "Active tokens only" %}
+        <input type="checkbox"
+          id="active-only-switch"
+          hx-get="{% url 'profile_dicomweb_tokens' %}"
+          hx-target="#token-rows-container"
+          hx-swap="innerHTML"
+          hx-vals='js:{"active_only": document.getElementById("active-only-switch").checked}'
+          hx-include="#token-sort"
+          {% if active_only %}checked{% endif %}>
+      </label>
+  </div>
+
+  {% translate "DICOMweb URL" as dicomweb_url_label %}
+  {% translate "API reference" as dicomweb_docs_label %}
+  {% url 'dicomweb-docs' as dicomweb_docs_url %}
+  {% include 'partials/api_endpoint_card.html' with field_id='dicomwebApiUrl' label=dicomweb_url_label url=dicomweb_url docs_url=dicomweb_docs_url docs_label=dicomweb_docs_label %}
+
+        <div id="token-rows-container">
+            {% include "partials/profile_dicomweb_token_rows.html" %}
+        </div>
+{% endblock %}

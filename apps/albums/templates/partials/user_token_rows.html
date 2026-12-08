@@ -1,0 +1,72 @@
+{% load i18n sorting %}
+{# The personal tokens of profile_tokens.html, laid out like the album tokens (token_rows.html). Read by the "Show invalid tokens" switch, so that it keeps the sort chosen from the headers. #}
+<input type="hidden" id="token-sort" name="sort" value="{{ sort }}">
+<div class="overflow-hidden rounded-lg border border-white/10">
+    <div class="relative overflow-x-auto">
+        <table class="min-w-full divide-y divide-white/10 text-left text-sm">
+            <thead class="bg-white/5 text-xs uppercase text-slate-400" hx-boost="true" hx-target="#token-rows-container" hx-swap="innerHTML show:none">
+            <tr>
+                {% sortable_th _("Status") "status" sort %}
+                {% sortable_th _("Name") "name" sort %}
+                {% sortable_th _("Expiration date") "expiration" sort %}
+                {% sortable_th _("Creation date") "created" sort %}
+                {% sortable_th _("Last used") "last_used" sort %}
+                <th scope="col" class="px-4 py-3 font-semibold"></th>
+            </tr>
+            </thead>
+
+            <tbody>
+            {% for token in tokens %}
+            <tr class="table-row">
+                <td class="table-cell">
+                    {% if token.is_valid_token %}
+                    <span class="status-pill">{{ token.state.label }}</span>
+                    {% else %}
+                    <span class="status-pill status-pill-red">{{ token.state.label }}</span>
+                    {% endif %}
+                </td>
+
+                <td class="table-cell">
+                    <span class="font-medium text-white">{{ token.name }}</span>
+                    {% if token.description %}
+                    <p class="text-xs text-slate-400">{{ token.description }}</p>
+                    {% endif %}
+                </td>
+
+                <td class="table-cell">
+                    {{ token.expiration_date|date:"j F Y H:i" }}
+                    {% if token.expires_soon %}
+                    <p class="text-xs font-medium text-amber-300">{% blocktranslate with delay=token.expiration_date|timeuntil %}Expires in {{ delay }}{% endblocktranslate %}</p>
+                    {% endif %}
+                </td>
+
+                <td class="table-cell">
+                    {{ token.created_at|date:"j F Y H:i" }}
+                </td>
+
+                <td class="table-cell">
+                    {{ token.last_used|date:"j F Y H:i"|default:_("Never") }}
+                </td>
+
+                <td class="table-cell">
+                    {# Revoked, never deleted (views/profile/tokens.py): an invalid token has no action. #}
+                    {% if token.is_valid_token %}
+                    {% blocktranslate with name=token.name asvar revoke_confirm %}Revoke token {{ name }}? This cannot be undone.{% endblocktranslate %}
+                    {# Submits the page's single form (#post-form, base.html): the rows, also swapped in by a sort, hold no CSRF token. #}
+                    <button type="submit" form="post-form" formaction="{% url 'revoke_profile_token' token_id=token.id %}" data-confirm="{{ revoke_confirm }}" data-confirm-title="{% translate 'Revoke token' %}" data-confirm-label="{% translate 'Revoke' %}" class="btn-primary-red">
+                        {% translate "Revoke" %}
+                    </button>
+                    {% endif %}
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="6" class="text-center py-8 text-slate-400">
+                    {% if show_inactive %}{% translate "You have no personal API tokens yet." %}{% else %}{% translate "You have no valid personal API token." %}{% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>

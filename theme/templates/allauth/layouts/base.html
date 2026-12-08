@@ -1,0 +1,78 @@
+{% load static tailwind_tags i18n %}
+{% get_current_language as LANGUAGE_CODE %}
+<!DOCTYPE html>
+{# data-theme: the color theme, as in base.html. #}
+<html lang="{{ LANGUAGE_CODE }}" data-theme="{{ ui_theme }}">
+<head>
+  <title>Isengard</title>
+  <link rel="icon" type="image/png" href="{% static 'images/favicon.png' %}">
+  <link rel="apple-touch-icon" sizes="180x180" href="{% static 'images/apple-touch-icon.png' %}">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script src="{% static 'vendor/htmx-2.0.4.min.js' %}"></script>
+  <meta http-equiv="X-UA-Compatible" content="ie=edge">
+  {% tailwind_css %}
+  {% block extra_head %}
+  {% endblock extra_head %}
+</head>
+
+<body class="app-shell min-h-screen bg-slate-950 text-slate-100 antialiased">
+<div class="pointer-events-none fixed inset-0 -z-10 opacity-60">
+  <div class="absolute inset-0 bg-[radial-gradient(circle_at_top,_rgba(56,189,248,0.35),_transparent_45%)]"></div>
+  <div class="absolute inset-0 bg-[radial-gradient(circle_at_bottom_right,_rgba(34,197,94,0.2),_transparent_35%)]"></div>
+</div>
+
+<header class="sticky top-0 z-20 border-b border-white/10 bg-slate-950/85 backdrop-blur">
+  <div class="mx-auto flex max-w-app items-center justify-between px-4 py-4 sm:px-6 lg:px-8 2xl:px-12">
+    <div>
+      <h1 class="text-lg font-semibold text-white sm:text-xl">Isengard</h1>
+    </div>
+    <div class="flex items-center gap-3">
+      {% include "partials/language_switcher.html" %}
+      {% include "partials/theme_switcher.html" %}
+    </div>
+  </div>
+</header>
+
+<main class="mx-auto w-full max-w-app px-4 py-8 sm:px-6 lg:px-8 2xl:px-12">
+  {# The announcements meant for every page: a maintenance notice reaches the sign-in page too. #}
+  <div class="mx-auto max-w-md">{% include "partials/announcements.html" %}</div>
+  {% block body %}
+    <section class="mx-auto grid max-w-md">
+      <div class="glass-panel p-6 sm:p-8">
+        {% if messages %}
+          <div class="mb-5 space-y-2">
+            {% for message in messages %}
+              <p class="rounded-lg border border-sky-300/25 bg-sky-500/10 px-4 py-3 text-sm text-sky-100">{{ message }}</p>
+            {% endfor %}
+          </div>
+        {% endif %}
+
+        {% if sso_autostart_url %}
+          {# The login page starts the single SSO itself (apps/core/login.py): the POST of allauth's confirmation page, submitted below. #}
+          <p class="mb-5 flex items-center gap-2 text-sm text-slate-300" role="status">
+            <svg class="h-4 w-4 animate-spin text-sky-300" fill="none" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-opacity="0.25" stroke-width="4"></circle>
+              <path d="M22 12a10 10 0 0 0-10-10" stroke="currentColor" stroke-width="4" stroke-linecap="round"></path>
+            </svg>
+            {% translate "Redirecting to your institution's sign-in…" %}
+          </p>
+          <form id="sso-autostart" method="post" action="{{ sso_autostart_url }}" class="hidden">{% csrf_token %}</form>
+        {% endif %}
+
+        {% block content %}
+        {% endblock content %}
+      </div>
+    </section>
+  {% endblock body %}
+</main>
+
+{% block extra_body %}
+{% endblock extra_body %}
+{# The icons of the language picker and of the theme switcher, as in base.html. #}
+{% include "partials/icons.html" %}
+{% if sso_autostart_url %}
+<script>document.getElementById('sso-autostart').submit();</script>
+{% endif %}
+</body>
+</html>

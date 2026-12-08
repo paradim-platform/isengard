@@ -1,0 +1,46 @@
+*
+
+!.gitignore
+!README.md
+# The license, the third-party notices and the contribution and security policies.
+!LICENSE
+!THIRD-PARTY-NOTICES.txt
+!AUTHORS
+!CONTRIBUTING.md
+!SECURITY.md
+
+!pyproject.toml
+!uv.lock
+!manage.py
+!docker-compose.yaml
+!dev.env
+
+!config/
+!config/**
+
+!apps/
+!apps/**
+
+!theme/
+!theme/**
+
+!docker/
+!docker/**
+
+# The GitHub Actions workflows: the Docker image at every tag, the documentation on GitHub Pages.
+!.github/
+!.github/**
+
+# The technical documentation (MkDocs), published on GitHub Pages.
+!mkdocs.yml
+!documentation/
+!documentation/**
+
+# Translations: the .po sources and their compiled .mo, both committed (the image copies them as they are).
+!locale/
+!locale/**
+
+# These files are build of the static files from theme/static_src/
+theme/static
+
+*.pyc

@@ -1,0 +1,10 @@
+{% load i18n icons %}
+{# Header of a sortable column, rendered by the `sortable_th` tag. A plain link: the table's container decides whether it is followed or boosted by HTMX. #}
+<th scope="col" class="px-4 py-3 font-semibold{% if extra_class %} {{ extra_class }}{% endif %}"{% if aria_sort %} aria-sort="{{ aria_sort }}"{% endif %}>
+  <a href="{{ url }}"
+     title="{% if active and not descending %}{% translate 'Sort in descending order' %}{% else %}{% translate 'Sort in ascending order' %}{% endif %}"
+     class="group inline-flex items-center gap-1 uppercase transition hover:text-white {% if active %}text-white{% endif %}">
+    {{ label }}
+    {% if active %}{% if descending %}{% icon "sort-desc" "h-3.5 w-3.5 shrink-0 text-sky-300" %}{% else %}{% icon "sort-asc" "h-3.5 w-3.5 shrink-0 text-sky-300" %}{% endif %}{% else %}{% icon "sort" "h-3.5 w-3.5 shrink-0 text-slate-600 group-hover:text-slate-400" %}{% endif %}
+  </a>
+</th>

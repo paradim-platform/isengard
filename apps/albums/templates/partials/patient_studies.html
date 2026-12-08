@@ -1,0 +1,17 @@
+{% load i18n %}
+{# The studies of a patient of the patient view (FEAT-07), latest first, under its row: the rows of the study view without the patient columns. #}
+<table class="min-w-full divide-y divide-white/10 text-left text-sm">
+    <thead class="text-xs uppercase text-slate-400">
+    <tr>
+        <th scope="col" class="px-4 py-2"><span class="sr-only">{% translate "Select" %}</span></th>
+        <th scope="col" class="px-4 py-2 font-semibold">{% translate "Date" %}</th>
+        <th scope="col" class="hidden px-4 py-2 font-semibold sm:table-cell">{% translate "Description" %}</th>
+        <th scope="col" class="hidden px-4 py-2 font-semibold sm:table-cell">{% translate "Modalities" %}</th>
+        <th scope="col" class="hidden px-4 py-2 font-semibold sm:table-cell">{% translate "Series" %}</th>
+        <th scope="col" class="px-4 py-2"><span class="sr-only">{% translate "Expand" %}</span></th>
+    </tr>
+    </thead>
+    <tbody class="divide-y divide-white/10">
+    {% include "partials/study_page_rows.html" %}
+    </tbody>
+</table>

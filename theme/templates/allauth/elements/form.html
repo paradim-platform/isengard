@@ -1,0 +1,11 @@
+{% load allauth %}
+<form method="{{ attrs.method }}"
+      {% if attrs.action %}action="{{ attrs.action }}"{% endif %}
+      class="space-y-5">
+    {% slot body %}
+    {% endslot %}
+    <div class="pt-1">
+      {% slot actions %}
+      {% endslot %}
+    </div>
+</form>

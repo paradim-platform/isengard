@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="halo" cx="256" cy="214" r="240" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#0ea5e9" stop-opacity="0.24"/>
+      <stop offset="0.6" stop-color="#0ea5e9" stop-opacity="0.05"/>
+      <stop offset="1" stop-color="#0ea5e9" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <circle cx="256" cy="214" r="240" fill="url(#halo)"/>
+
+  <!-- the record of the course, on its clipboard -->
+  <rect x="108" y="58" width="296" height="300" rx="14" fill="#0f172a" stroke="#7dd3fc" stroke-opacity="0.6" stroke-width="3"/>
+  <rect x="212" y="44" width="88" height="26" rx="8" fill="#334155" stroke="#7dd3fc" stroke-opacity="0.6" stroke-width="2"/>
+  <text x="132" y="102" font-family="Avenir Next, Helvetica Neue, Arial" font-weight="700" font-size="22" letter-spacing="1" fill="#e0f2fe">Fx 23 / 30</text>
+  <text x="380" y="102" text-anchor="end" font-family="Avenir Next, Helvetica Neue, Arial" font-weight="600" font-size="16" letter-spacing="1" fill="#94a3b8">46 Gy</text>
+  <line x1="132" y1="114" x2="380" y2="114" stroke="#334155" stroke-width="2"/>
+  <g font-family="Avenir Next, Helvetica Neue, Arial" font-weight="600" font-size="13" fill="#64748b" text-anchor="middle"><text x="160" y="136">M</text><text x="208" y="136">T</text><text x="256" y="136">W</text><text x="304" y="136">T</text><text x="352" y="136">F</text></g>
+  <!-- the fractions: delivered, today's, still to come -->
+  <g>
+    <rect x="142" y="146" width="36" height="26" rx="6" fill="#22c55e" fill-opacity="0.22" stroke="#86efac" stroke-width="2"/>
+    <path d="M153 159 L158 164 L168 154" fill="none" stroke="#86efac" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="190" y="146" width="36" height="26" rx="6" fill="#22c55e" fill-opacity="0.22" stroke="#86efac" stroke-width="2"/>
+    <path d="M201 159 L206 164 L216 154" fill="none" stroke="#86efac" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="238" y="146" width="36" height="26" rx="6" fill="#22c55e" fill-opacity="0.22" stroke="#86efac" stroke-width="2"/>
+    <path d="M249 159 L254 164 L264 154" fill="none" stroke="#86efac" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="286" y="146" width="36" height="26" rx="6" fill="#22c55e" fill-opacity="0.22" stroke="#86efac" stroke-width="2"/>
+    <path d="M297 159 L302 164 L312 154" fill="none" stroke="#86efac" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="334" y="146" width="36" height="26" rx="6" fill="#22c55e" fill-opacity="0.22" stroke="#86efac" stroke-width="2"/>
+    <path d="M345 159 L350 164 L360 154" fill="none" stroke="#86efac" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="142" y="180" width="36" height="26" rx="6" fill="#22c55e" fill-opacity="0.22" stroke="#86efac" stroke-width="2"/>
+    <path d="M153 193 L158 198 L168 188" fill="none" stroke="#86efac" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="190" y="180" width="36" height="26" rx="6" fill="#22c55e" fill-opacity="0.22" stroke="#86efac" stroke-width="2"/>
+    <path d="M201 193 L206 198 L216 188" fill="none" stroke="#86efac" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="238" y="180" width="36" height="26" rx="6" fill="#22c55e" fill-opacity="0.22" stroke="#86efac" stroke-width="2"/>
+    <path d="M249 193 L254 198 L264 188" fill="none" stroke="#86efac" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="286" y="180" width="36" height="26" rx="6" fill="#22c55e" fill-opacity="0.22" stroke="#86efac" stroke-width="2"/>
+    <path d="M297 193 L302 198 L312 188" fill="none" stroke="#86efac" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="334" y="180" width="36" height="26" rx="6" fill="#22c55e" fill-opacity="0.22" stroke="#86efac" stroke-width="2"/>
+    <path d="M345 193 L350 198 L360 188" fill="none" stroke="#86efac" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="142" y="214" width="36" height="26" rx="6" fill="#22c55e" fill-opacity="0.22" stroke="#86efac" stroke-width="2"/>
+    <path d="M153 227 L158 232 L168 222" fill="none" stroke="#86efac" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="190" y="214" width="36" height="26" rx="6" fill="#22c55e" fill-opacity="0.22" stroke="#86efac" stroke-width="2"/>
+    <path d="M201 227 L206 232 L216 222" fill="none" stroke="#86efac" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="238" y="214" width="36" height="26" rx="6" fill="#22c55e" fill-opacity="0.22" stroke="#86efac" stroke-width="2"/>
+    <path d="M249 227 L254 232 L264 222" fill="none" stroke="#86efac" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="286" y="214" width="36" height="26" rx="6" fill="#22c55e" fill-opacity="0.22" stroke="#86efac" stroke-width="2"/>
+    <path d="M297 227 L302 232 L312 222" fill="none" stroke="#86efac" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="334" y="214" width="36" height="26" rx="6" fill="#22c55e" fill-opacity="0.22" stroke="#86efac" stroke-width="2"/>
+    <path d="M345 227 L350 232 L360 222" fill="none" stroke="#86efac" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="142" y="248" width="36" height="26" rx="6" fill="#22c55e" fill-opacity="0.22" stroke="#86efac" stroke-width="2"/>
+    <path d="M153 261 L158 266 L168 256" fill="none" stroke="#86efac" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="190" y="248" width="36" height="26" rx="6" fill="#22c55e" fill-opacity="0.22" stroke="#86efac" stroke-width="2"/>
+    <path d="M201 261 L206 266 L216 256" fill="none" stroke="#86efac" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="238" y="248" width="36" height="26" rx="6" fill="#22c55e" fill-opacity="0.22" stroke="#86efac" stroke-width="2"/>
+    <path d="M249 261 L254 266 L264 256" fill="none" stroke="#86efac" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="286" y="248" width="36" height="26" rx="6" fill="#22c55e" fill-opacity="0.22" stroke="#86efac" stroke-width="2"/>
+    <path d="M297 261 L302 266 L312 256" fill="none" stroke="#86efac" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="334" y="248" width="36" height="26" rx="6" fill="#22c55e" fill-opacity="0.22" stroke="#86efac" stroke-width="2"/>
+    <path d="M345 261 L350 266 L360 256" fill="none" stroke="#86efac" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="142" y="282" width="36" height="26" rx="6" fill="#22c55e" fill-opacity="0.22" stroke="#86efac" stroke-width="2"/>
+    <path d="M153 295 L158 300 L168 290" fill="none" stroke="#86efac" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="190" y="282" width="36" height="26" rx="6" fill="#22c55e" fill-opacity="0.22" stroke="#86efac" stroke-width="2"/>
+    <path d="M201 295 L206 300 L216 290" fill="none" stroke="#86efac" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="235" y="279" width="42" height="32" rx="8" fill="#fbbf24" fill-opacity="0.25" stroke="#fbbf24" stroke-width="3"/>
+    <path d="M252 288 L264 295 L252 302 Z" fill="#fde68a"/>
+    <rect x="286" y="282" width="36" height="26" rx="6" fill="none" stroke="#475569" stroke-width="2" stroke-dasharray="5 4"/>
+    <rect x="334" y="282" width="36" height="26" rx="6" fill="none" stroke="#475569" stroke-width="2" stroke-dasharray="5 4"/>
+    <rect x="142" y="316" width="36" height="26" rx="6" fill="none" stroke="#475569" stroke-width="2" stroke-dasharray="5 4"/>
+    <rect x="190" y="316" width="36" height="26" rx="6" fill="none" stroke="#475569" stroke-width="2" stroke-dasharray="5 4"/>
+    <rect x="238" y="316" width="36" height="26" rx="6" fill="none" stroke="#475569" stroke-width="2" stroke-dasharray="5 4"/>
+    <rect x="286" y="316" width="36" height="26" rx="6" fill="none" stroke="#475569" stroke-width="2" stroke-dasharray="5 4"/>
+    <rect x="334" y="316" width="36" height="26" rx="6" fill="none" stroke="#475569" stroke-width="2" stroke-dasharray="5 4"/>
+  </g>
+
+  <rect x="138" y="420" width="236" height="54" rx="27" fill="#0ea5e9" fill-opacity="0.2" stroke="#7dd3fc" stroke-opacity="0.5" stroke-width="2"/>
+  <text x="256" y="458" text-anchor="middle" font-family="Avenir Next, Helvetica Neue, Arial" font-weight="700" font-size="32" letter-spacing="4" fill="#e0f2fe">RTRECORD</text>
+</svg>

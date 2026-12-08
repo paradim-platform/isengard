@@ -1,0 +1,33 @@
+{% load i18n sorting %}
+{# The patient view of the album page (FEAT-07): one row per patient ID of the listed studies, expanded on its studies. #}
+{% if content %}
+<div class="overflow-hidden rounded-lg border border-white/10">
+    <div class="relative overflow-x-auto">
+        <table class="min-w-full divide-y divide-white/10 text-left text-sm">
+            {# The page is requested again and only #studies-list is swapped, like the filter form. #}
+            <thead class="bg-white/5 text-xs uppercase text-slate-400" hx-boost="true" hx-target="#studies-list" hx-select="#studies-list" hx-swap="outerHTML show:none">
+            <tr>
+                <th scope="col" class="px-4 py-3 font-semibold">
+                    {# Selects the listed patients, with every listed study of theirs, expanded or not. #}
+                    <input type="checkbox" id="select-all-studies" data-select-all autocomplete="off" aria-label="{% translate 'Select the listed patients' %}" title="{% translate 'Select the listed patients' %}">
+                </th>
+                {% sortable_th _("Patient ID") "patient_id" sort %}
+                {# Below sm, these columns fold into the patient cell (patient_page_rows.html). #}
+                {% sortable_th _("Patient Name") "patient_name" sort "hidden sm:table-cell" %}
+                {% sortable_th _("Studies") "studies" sort "hidden sm:table-cell" %}
+                {% sortable_th _("Series") "series" sort "hidden sm:table-cell" %}
+                {% sortable_th _("First study") "first_date" sort "hidden sm:table-cell" %}
+                {% sortable_th _("Last study") "last_date" sort "hidden sm:table-cell" %}
+                {% sortable_th _("Modalities") "modalities" sort "hidden sm:table-cell" %}
+                <th scope="col" class="px-4 py-3"><span class="sr-only">{% translate "Expand" %}</span></th>
+            </tr>
+            </thead>
+            <tbody class="divide-y divide-white/10">
+            {% include "partials/patient_page_rows.html" %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% else %}
+{% include "partials/study_empty_state.html" %}
+{% endif %}

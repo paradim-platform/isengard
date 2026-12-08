@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="halo" cx="256" cy="214" r="240" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#0ea5e9" stop-opacity="0.24"/>
+      <stop offset="0.6" stop-color="#0ea5e9" stop-opacity="0.05"/>
+      <stop offset="1" stop-color="#0ea5e9" stop-opacity="0"/>
+    </radialGradient>
+
+  </defs>
+  <circle cx="256" cy="214" r="240" fill="url(#halo)"/>
+
+  <!-- the planning slice -->
+  <ellipse cx="220" cy="214" rx="152" ry="120" fill="#1e293b"/>
+  <ellipse cx="220" cy="214" rx="140" ry="108" fill="#334155" fill-opacity="0.6"/>
+  <ellipse cx="164" cy="196" rx="44" ry="58" fill="#0f172a" fill-opacity="0.7"/>
+  <ellipse cx="276" cy="196" rx="44" ry="58" fill="#0f172a" fill-opacity="0.7"/>
+  <circle cx="220" cy="292" r="20" fill="#94a3b8" fill-opacity="0.5"/>
+  <circle cx="220" cy="286" r="6" fill="#1e293b"/>
+
+  <!-- the structures: closed contours, vertex by vertex, no pixels -->
+  <g fill="none" stroke-linejoin="round" stroke-width="3">
+    <ellipse cx="220" cy="214" rx="150" ry="118" stroke="#86efac"/>
+    <ellipse cx="164" cy="196" rx="44" ry="58" stroke="#7dd3fc"/>
+    <ellipse cx="276" cy="196" rx="44" ry="58" stroke="#7dd3fc"/>
+    <circle cx="220" cy="286" r="9" stroke="#facc15"/>
+    <circle cx="220" cy="286" r="17" stroke="#facc15" stroke-opacity="0.6" stroke-width="2" stroke-dasharray="5 4"/>
+    <path d="M313.5 172 L308.2 181.5 L300.3 188.2 L290 191.9 L277.5 191.8 L272.5 181.2 L269.5 172 L270.1 161.5 L278.3 153.6 L290 151.9 L299.5 157.1 L310.6 161.2 Z" stroke="#fb923c"/>
+    <path d="M328 172 L320 187.9 L307.1 199.2 L290 204.9 L270 203.8 L260.9 187.4 L256 172 L257.7 154.9 L271.1 142 L290 138.9 L306 146.6 L323.2 154.4 Z" stroke="#f87171"/>
+  </g>
+  <g fill="#fef2f2" stroke="#f87171" stroke-width="2">
+    <circle cx="328" cy="172" r="3.5"/>
+    <circle cx="320" cy="187.9" r="3.5"/>
+    <circle cx="307.1" cy="199.2" r="3.5"/>
+    <circle cx="290" cy="204.9" r="3.5"/>
+    <circle cx="270" cy="203.8" r="3.5"/>
+    <circle cx="260.9" cy="187.4" r="3.5"/>
+    <circle cx="256" cy="172" r="3.5"/>
+    <circle cx="257.7" cy="154.9" r="3.5"/>
+    <circle cx="271.1" cy="142" r="3.5"/>
+    <circle cx="290" cy="138.9" r="3.5"/>
+    <circle cx="306" cy="146.6" r="3.5"/>
+    <circle cx="323.2" cy="154.4" r="3.5"/>
+  </g>
+  <!-- the structure set list -->
+  <rect x="392" y="104" width="96" height="184" rx="12" fill="#0f172a" stroke="#7dd3fc" stroke-opacity="0.5" stroke-width="2"/>
+  <rect x="404" y="121" width="14" height="14" rx="3" fill="none" stroke="#f87171" stroke-width="3"/>
+  <text x="426" y="134" font-family="Avenir Next, Helvetica Neue, Arial" font-weight="600" font-size="16" fill="#cbd5e1">PTV</text>
+  <rect x="404" y="155" width="14" height="14" rx="3" fill="none" stroke="#fb923c" stroke-width="3"/>
+  <text x="426" y="168" font-family="Avenir Next, Helvetica Neue, Arial" font-weight="600" font-size="16" fill="#cbd5e1">CTV</text>
+  <rect x="404" y="189" width="14" height="14" rx="3" fill="none" stroke="#7dd3fc" stroke-width="3"/>
+  <text x="426" y="202" font-family="Avenir Next, Helvetica Neue, Arial" font-weight="600" font-size="16" fill="#cbd5e1">Lungs</text>
+  <rect x="404" y="223" width="14" height="14" rx="3" fill="none" stroke="#facc15" stroke-width="3"/>
+  <text x="426" y="236" font-family="Avenir Next, Helvetica Neue, Arial" font-weight="600" font-size="16" fill="#cbd5e1">Cord</text>
+  <rect x="404" y="257" width="14" height="14" rx="3" fill="none" stroke="#86efac" stroke-width="3"/>
+  <text x="426" y="270" font-family="Avenir Next, Helvetica Neue, Arial" font-weight="600" font-size="16" fill="#cbd5e1">Body</text>
+
+  <rect x="138" y="420" width="236" height="54" rx="27" fill="#0ea5e9" fill-opacity="0.2" stroke="#7dd3fc" stroke-opacity="0.5" stroke-width="2"/>
+  <text x="256" y="458" text-anchor="middle" font-family="Avenir Next, Helvetica Neue, Arial" font-weight="700" font-size="32" letter-spacing="4" fill="#e0f2fe">RTSTRUCT</text>
+</svg>

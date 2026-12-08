@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="halo" cx="256" cy="214" r="230" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#0ea5e9" stop-opacity="0.30"/>
+      <stop offset="0.55" stop-color="#0ea5e9" stop-opacity="0.06"/>
+      <stop offset="1" stop-color="#0ea5e9" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="orb" cx="236" cy="190" r="170" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#1e5a85"/>
+      <stop offset="0.45" stop-color="#0c2d4a"/>
+      <stop offset="0.85" stop-color="#050b1a"/>
+      <stop offset="1" stop-color="#020617"/>
+    </radialGradient>
+    <radialGradient id="ember" cx="256" cy="232" r="70" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#f59e0b" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#f59e0b" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="stone" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#334155"/>
+      <stop offset="1" stop-color="#0f172a"/>
+    </linearGradient>
+    <clipPath id="sphere"><circle cx="256" cy="214" r="138"/></clipPath>
+  </defs>
+  <circle cx="256" cy="214" r="230" fill="url(#halo)"/>
+  <!-- pedestal: a three-clawed stone stand -->
+  <path d="M176 412 L336 412 L318 388 L194 388 Z" fill="url(#stone)" stroke="#475569" stroke-width="2"/>
+  <!-- the seeing stone -->
+  <circle cx="256" cy="214" r="138" fill="url(#orb)"/>
+  <g clip-path="url(#sphere)">
+    <circle cx="256" cy="232" r="70" fill="url(#ember)"/>
+    <g fill="none" stroke="#7dd3fc" stroke-linecap="round" opacity="0.18" stroke-width="3">
+      <path d="M120 250 C180 220 230 290 300 252 S380 230 400 248"/>
+      <path d="M110 300 C170 280 240 330 310 300 S380 290 410 306"/>
+      <path d="M130 160 C190 140 230 190 300 168 S360 150 390 164"/>
+    </g>
+    <g transform="translate(186 150) scale(1.4)" stroke="#bae6fd" fill="#bae6fd" stroke-width="2.6" opacity="0.85">
+      <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M37.6 6.96 A40 40 0 0 0 11.96 57.4"/>
+  <path d="M62.4 6.96 A40 40 0 0 1 88.04 57.4"/>
+  <path d="M4 90 L20 78 L26 82 L40 64 M60 64 L74 82 L80 78 L96 90"/>
+</g>
+<g stroke="none">
+  <path d="M37 32 L43.5 27 L43.5 78 L37 71 Z"/>
+  <path d="M46 10 L53 4 L53 92 L46 84 Z"/>
+  <path d="M55.5 19 L62 14 L62 72 L55.5 79 Z"/>
+</g>
+    </g>
+  </g>
+  <circle cx="256" cy="214" r="138" fill="none" stroke="#7dd3fc" stroke-opacity="0.55" stroke-width="2.5"/>
+  <g fill="none" stroke-linecap="round">
+    <path d="M208 390 C196 362 150 344 132 290 L126 262" stroke="#334155" stroke-width="14"/>
+    <path d="M304 390 C316 362 362 344 380 290 L386 262" stroke="#334155" stroke-width="14"/>
+    <path d="M256 390 L256 354" stroke="#334155" stroke-width="14"/>
+    <path d="M208 390 C196 362 150 344 132 290 L126 262 M304 390 C316 362 362 344 380 290 L386 262" stroke="#64748b" stroke-width="3"/>
+  </g>
+  <path d="M168 150 A112 112 0 0 1 250 98" fill="none" stroke="#ffffff" stroke-opacity="0.35" stroke-width="7" stroke-linecap="round"/>
+  <text x="256" y="474" text-anchor="middle" font-family="Avenir Next, Helvetica Neue, Arial" font-weight="600" font-size="44" letter-spacing="10" fill="#e0f2fe">DICOM</text>
+</svg>

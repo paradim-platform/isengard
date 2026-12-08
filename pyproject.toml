@@ -1,0 +1,72 @@
+[project]
+name = "isengard"
+version = "1.0.0"
+description = "Manage collections of medical images."
+readme = "README.md"
+license = "AGPL-3.0-only"
+license-files = ["LICENSE", "AUTHORS", "THIRD-PARTY-NOTICES.txt"]
+authors = [{ name = "The Isengard authors" }]
+requires-python = ">=3.12"
+dependencies = [
+    "django>=5.2,<6.0.0",
+    "django-allauth>=65.17.0",
+    "django-htmx>=1.27.0",
+    "django-tailwind[cookiecutter,honcho,reload]>=4.4.2",
+    "django-environ>=0.13.0",
+    "gunicorn>=26.0.0",
+    "psycopg[binary,pool]>=3.2.0",
+    "pydicom>=3.0.2",
+    "uvicorn>=0.38.0",
+    "uvicorn-worker>=0.4.0",
+    "whitenoise>=6.12.0",
+    "django-health-check>=4.4.3",
+    "django-ninja>=1.7.0",
+    "python-dateutil>=2.9.0.post0",
+    "asgiref>=3.12.1",
+    "httpx>=0.28.1",
+    # allauth's Microsoft SSO provider (config/settings/prod.py) imports requests at startup; the upload tests use it too.
+    "requests>=2.34.2",
+    # The album export as an Excel workbook (apps/albums/services/album_export.py).
+    "openpyxl>=3.1.5",
+    "pyjwt>=2.10",
+    # Gunicorn's Uvicorn workers pick them up on their own: an event loop and an HTTP parser in C rather than in Python.
+    # uvloop doesn't run on Windows, where Uvicorn keeps asyncio's loop.
+    "uvloop>=0.21 ; sys_platform != 'win32'",
+    "httptools>=0.6",
+    # The OpenID Connect provider the PARADIM applications sign in with (/o/, apps/core/oidc.py).
+    "django-oauth-toolkit>=3.4.1",
+    "markdown-it-py>=4.2.0",
+    # The LDAP sign-in (config/settings/prod_ldap.py, apps/core/ldap_auth.py). Pure Python: python-ldap, the other client, has no
+    # wheels and would need a C build in the image and on every development machine.
+    "ldap3>=2.9.1",
+]
+
+[dependency-groups]
+dev = [
+    "coverage>=7.16.2",
+    # Pinned: the formatter style can change between releases, and `uv run ruff` runs this exact version from uv.lock.
+    "ruff==0.17.1",
+    # Lets `manage.py test --parallel` pickle tracebacks, so a failing test is reported instead of "cannot pickle traceback".
+    "tblib>=3.2.2",
+]
+
+[tool.ruff]
+line-length = 180
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "B", "S", "ASYNC", "DJ", "UP", "SIM", "G"]
+ignore = [
+    "ASYNC109",  # httpx takes per-call timeouts: a `timeout` parameter is the intended way to pass them
+]
+
+[tool.ruff.lint.per-file-ignores]
+"*/migrations/*" = ["E501"]  # generated
+"*/tests/*" = ["S105", "S106"]  # fixture passwords
+
+[tool.ruff.lint.isort]
+combine-as-imports = true
+force-single-line = false
+
+[tool.ruff.format]
+quote-style = "single"

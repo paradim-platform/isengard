@@ -1,0 +1,27 @@
+{% load i18n static %}
+{% comment %}
+  Turns every user <select data-user-picker> (the stewards fields and the user field of the member forms,
+  see UserPickerMixin) into the same searchable picker: tags for a multi-select, one choice otherwise.
+  Dark-theme styling lives in theme/static_src/src/styles.css. Include this once on any page with such a field.
+  Tom Select is served by Isengard itself (apps/core/vendor.py), not by a CDN.
+{% endcomment %}
+<link href="{% static 'vendor/tom-select-2.4.3.min.css' %}" rel="stylesheet">
+<script src="{% static 'vendor/tom-select-2.4.3.complete.min.js' %}"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        document.querySelectorAll('select[data-user-picker]').forEach(function (select) {
+            new TomSelect(select, {
+                plugins: select.multiple ? ['remove_button'] : [],
+                placeholder: '{% translate "Type a name or email…" as placeholder %}{{ placeholder|escapejs }}',
+                hideSelected: true,
+                maxItems: select.multiple ? null : 1,
+                // Tom Select keeps the typed search once a user is picked: clear it, so that the next one starts
+                // from an empty field and the list offers everyone again.
+                onItemAdd: function () {
+                    this.setTextboxValue('');
+                    this.refreshOptions(false);
+                },
+            });
+        });
+    });
+</script>

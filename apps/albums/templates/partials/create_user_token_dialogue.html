@@ -1,0 +1,16 @@
+{% extends 'partials/token_created_dialog.html' %}
+{% load i18n %}
+
+{% block tokens_url %}{% url 'profile_tokens' %}{% endblock %}
+
+{% block subtitle %}{{ token.name }}{% if token.description %} · {{ token.description }}{% endif %}{% endblock %}
+
+{% block badges %}
+    {# A personal token acts with all the rights of its user (apps/api/auth.py): reads and writes. #}
+    <span class="rounded-full bg-sky-500/15 px-2.5 py-1 font-medium text-sky-300">{% translate "Your rights" %} · REST API</span>
+{% endblock %}
+
+{% block endpoint %}
+    {% translate "REST API URL" as url_label %}
+    {% include 'partials/token_copy_field.html' with field_id='apiUrl' label=url_label value=api_url %}
+{% endblock %}

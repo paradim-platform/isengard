@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="halo" cx="256" cy="214" r="240" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#0ea5e9" stop-opacity="0.24"/>
+      <stop offset="0.6" stop-color="#0ea5e9" stop-opacity="0.05"/>
+      <stop offset="1" stop-color="#0ea5e9" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="lesion">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.3" stop-color="#fde68a"/>
+      <stop offset="0.6" stop-color="#f97316" stop-opacity="0.85"/>
+      <stop offset="1" stop-color="#dc2626" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="heart">
+      <stop offset="0" stop-color="#f97316" stop-opacity="0.75"/>
+      <stop offset="0.6" stop-color="#dc2626" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#7f1d1d" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="suv" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#020617"/><stop offset="0.35" stop-color="#7f1d1d"/><stop offset="0.6" stop-color="#ef4444"/>
+      <stop offset="0.85" stop-color="#fbbf24"/><stop offset="1" stop-color="#fffbeb"/>
+    </linearGradient>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="4" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <circle cx="256" cy="214" r="240" fill="url(#halo)"/>
+
+  <!-- the detector ring -->
+  <circle cx="256" cy="214" r="172" fill="#0f172a" stroke="#7dd3fc" stroke-opacity="0.55" stroke-width="2.5"/>
+  <circle cx="256" cy="214" r="140" fill="#020617" stroke="#475569" stroke-width="2"/>
+  <g>
+    <rect x="-6" y="-11" width="16" height="22" rx="3" transform="translate(256 214) rotate(0) translate(152 0)" fill="#1e293b" stroke="#475569" stroke-width="1.5"/>
+    <rect x="-6" y="-11" width="16" height="22" rx="3" transform="translate(256 214) rotate(9) translate(152 0)" fill="#1e293b" stroke="#475569" stroke-width="1.5"/>
+    <rect x="-6" y="-11" width="16" height="22" rx="3" transform="translate(256 214) rotate(18) translate(152 0)" fill="#1e293b" stroke="#475569" stroke-width="1.5"/>
+    <rect x="-6" y="-11" width="16" height="22" rx="3" transform="translate(256 214) rotate(27) translate(152 0)" fill="#fbbf24" stroke="#fde68a" stroke-width="1.5" filter="url(#glow)"/>
+    <rect x="-6" y="-11" width="16" height="22" rx="3" transform="translate(256 214) rotate(36) translate(152 0)" fill="#1e293b" stroke="#475569" stroke-width="1.5"/>
+    <rect x="-6" y="-11" width="16" height="22" rx="3" transform="translate(256 214) rotate(45) translate(152 0)" fill="#1e293b" stroke="#475569" stroke-width="1.5"/>
+    <rect x="-6" y="-11" width="16" height="22" rx="3" transform="translate(256 214) rotate(54) translate(152 0)" fill="#1e293b" stroke="#475569" stroke-width="1.5"/>
+    <rect x="-6" y="-11" width="16" height="22" rx="3" transform="translate(256 214) rotate(63) translate(152 0)" fill="#1e293b" stroke="#475569" stroke-width="1.5"/>
+    <rect x="-6" y="-11" width="16" height="22" rx="3" transform="translate(256 214) rotate(72) translate(152 0)" fill="#1e293b" stroke="#475569" stroke-width="1.5"/>
+    <rect x="-6" y="-11" width="16" height="22" rx="3" transform="translate(256 214) rotate(81) translate(152 0)" fill="#1e293b" stroke="#475569" stroke-width="1.5"/>
+    <rect x="-6" y="-11" width="16" height="22" rx="3" transform="translate(256 214) rotate(90) translate(152 0)" fill="#1e293b" stroke="#475569" stroke-width="1.5"/>
+    <rect x="-6" y="-11" width="16" height="22" rx="3" transform="translate(256 214) rotate(99) translate(152 0)" fill="#1e293b" stroke="#475569" stroke-width="1.5"/>
+    <rect x="-6" y="-11" width="16" height="22" rx="3" transform="translate(256 214) rotate(108) translate(152 0)" fill="#1e293b" stroke="#475569" stroke-width="1.5"/>
+    <rect x="-6" y="-11" width="16" height="22" rx="3" transform="translate(256 214) rotate(117) translate(152 0)" fill="#1e293b" stroke="#475569" stroke-width="1.5"/>
+    <rect x="-6" y="-11" width="16" height="22" rx="3" transform="translate(256 214) rotate(126) translate(152 0)" fill="#1e293b" stroke="#475569" stroke-width="1.5"/>
+    <rect x="-6" y="-11" width="16" height="22" rx="3" transform="translate(256 214) rotate(135) translate(152 0)" fill="#1e293b" stroke="#475569" stroke-width="1.5"/>
+    <rect x="-6" y="-11" width="16" height="22" rx="3" transform="translate(256 214) rotate(144) translate(152 0)" fill="#1e293b" stroke="#475569" stroke-width="1.5"/>
+    <rect x="-6" y="-11" width="16" height="22" rx="3" transform="translate(256 214) rotate(153) translate(152 0)" fill="#1e293b" stroke="#475569" stroke-width="1.5"/>
+    <rect x="-6" y="-11" width="16" height="22" rx="3" transform="translate(256 214) rotate(162) translate(152 0)" fill="#1e293b" stroke="#475569" stroke-width="1.5"/>
+    <rect x="-6" y="-11" width="16" height="22" rx="3" transform="translate(256 214) rotate(171) translate(152 0)" fill="#1e293b" stroke="#475569" stroke-width="1.5"/>
+    <rect x="-6" y="-11" width="16" height="22" rx="3" transform="translate(256 214) rotate(180) translate(152 0)" fill="#1e293b" stroke="#475569" stroke-width="1.5"/>
+    <rect x="-6" y="-11" width="16" height="22" rx="3" transform="translate(256 214) rotate(189) translate(152 0)" fill="#1e293b" stroke="#475569" stroke-width="1.5"/>
+    <rect x="-6" y="-11" width="16" height="22" rx="3" transform="translate(256 214) rotate(198) translate(152 0)" fill="#1e293b" stroke="#475569" stroke-width="1.5"/>
+    <rect x="-6" y="-11" width="16" height="22" rx="3" transform="translate(256 214) rotate(207) translate(152 0)" fill="#fbbf24" stroke="#fde68a" stroke-width="1.5" filter="url(#glow)"/>
+    <rect x="-6" y="-11" width="16" height="22" rx="3" transform="translate(256 214) rotate(216) translate(152 0)" fill="#1e293b" stroke="#475569" stroke-width="1.5"/>
+    <rect x="-6" y="-11" width="16" height="22" rx="3" transform="translate(256 214) rotate(225) translate(152 0)" fill="#1e293b" stroke="#475569" stroke-width="1.5"/>
+    <rect x="-6" y="-11" width="16" height="22" rx="3" transform="translate(256 214) rotate(234) translate(152 0)" fill="#1e293b" stroke="#475569" stroke-width="1.5"/>
+    <rect x="-6" y="-11" width="16" height="22" rx="3" transform="translate(256 214) rotate(243) translate(152 0)" fill="#1e293b" stroke="#475569" stroke-width="1.5"/>
+    <rect x="-6" y="-11" width="16" height="22" rx="3" transform="translate(256 214) rotate(252) translate(152 0)" fill="#1e293b" stroke="#475569" stroke-width="1.5"/>
+    <rect x="-6" y="-11" width="16" height="22" rx="3" transform="translate(256 214) rotate(261) translate(152 0)" fill="#1e293b" stroke="#475569" stroke-width="1.5"/>
+    <rect x="-6" y="-11" width="16" height="22" rx="3" transform="translate(256 214) rotate(270) translate(152 0)" fill="#1e293b" stroke="#475569" stroke-width="1.5"/>
+    <rect x="-6" y="-11" width="16" height="22" rx="3" transform="translate(256 214) rotate(279) translate(152 0)" fill="#1e293b" stroke="#475569" stroke-width="1.5"/>
+    <rect x="-6" y="-11" width="16" height="22" rx="3" transform="translate(256 214) rotate(288) translate(152 0)" fill="#1e293b" stroke="#475569" stroke-width="1.5"/>
+    <rect x="-6" y="-11" width="16" height="22" rx="3" transform="translate(256 214) rotate(297) translate(152 0)" fill="#1e293b" stroke="#475569" stroke-width="1.5"/>
+    <rect x="-6" y="-11" width="16" height="22" rx="3" transform="translate(256 214) rotate(306) translate(152 0)" fill="#1e293b" stroke="#475569" stroke-width="1.5"/>
+    <rect x="-6" y="-11" width="16" height="22" rx="3" transform="translate(256 214) rotate(315) translate(152 0)" fill="#1e293b" stroke="#475569" stroke-width="1.5"/>
+    <rect x="-6" y="-11" width="16" height="22" rx="3" transform="translate(256 214) rotate(324) translate(152 0)" fill="#1e293b" stroke="#475569" stroke-width="1.5"/>
+    <rect x="-6" y="-11" width="16" height="22" rx="3" transform="translate(256 214) rotate(333) translate(152 0)" fill="#1e293b" stroke="#475569" stroke-width="1.5"/>
+    <rect x="-6" y="-11" width="16" height="22" rx="3" transform="translate(256 214) rotate(342) translate(152 0)" fill="#1e293b" stroke="#475569" stroke-width="1.5"/>
+    <rect x="-6" y="-11" width="16" height="22" rx="3" transform="translate(256 214) rotate(351) translate(152 0)" fill="#1e293b" stroke="#475569" stroke-width="1.5"/>
+  </g>
+
+  <!-- the patient slice, with its uptake -->
+  <ellipse cx="256" cy="214" rx="112" ry="86" fill="#1e293b" stroke="#64748b" stroke-width="3"/>
+  <ellipse cx="256" cy="214" rx="100" ry="74" fill="#334155" fill-opacity="0.7"/>
+  <ellipse cx="214" cy="200" rx="34" ry="44" fill="#0f172a" fill-opacity="0.75"/>
+  <ellipse cx="300" cy="200" rx="34" ry="44" fill="#0f172a" fill-opacity="0.75"/>
+  <circle cx="256" cy="270" r="15" fill="#94a3b8" fill-opacity="0.55"/><circle cx="256" cy="266" r="4.5" fill="#1e293b"/>
+  <ellipse cx="270" cy="226" rx="30" ry="24" fill="url(#heart)"/>
+  <circle cx="212" cy="186" r="24" fill="url(#lesion)"/>
+
+  <!-- one annihilation: two photons, back to back -->
+  <path d="M125.5 140 L390.3 280.8" stroke="#fde68a" stroke-width="2.5" stroke-dasharray="8 6" stroke-linecap="round"/>
+  <path d="M-8 -7 L4 0 L-8 7" transform="translate(164.4 160.7) rotate(208)" fill="none" stroke="#fde68a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M-8 -7 L4 0 L-8 7" transform="translate(310.1 238.1) rotate(28)" fill="none" stroke="#fde68a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- the SUV scale -->
+  <rect x="452" y="110" width="16" height="200" rx="8" fill="url(#suv)" stroke="#475569" stroke-width="2"/>
+  <text x="460" y="98" text-anchor="middle" font-family="Avenir Next, Helvetica Neue, Arial" font-weight="700" font-size="16" fill="#e0f2fe">SUV</text>
+
+  <rect x="196" y="420" width="120" height="54" rx="27" fill="#0ea5e9" fill-opacity="0.2" stroke="#7dd3fc" stroke-opacity="0.5" stroke-width="2"/>
+  <text x="256" y="458" text-anchor="middle" font-family="Avenir Next, Helvetica Neue, Arial" font-weight="700" font-size="32" letter-spacing="4" fill="#e0f2fe">PT</text>
+</svg>

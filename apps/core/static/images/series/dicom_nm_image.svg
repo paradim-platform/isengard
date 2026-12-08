@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="halo" cx="256" cy="214" r="240" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#0ea5e9" stop-opacity="0.24"/>
+      <stop offset="0.6" stop-color="#0ea5e9" stop-opacity="0.05"/>
+      <stop offset="1" stop-color="#0ea5e9" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="hot">
+      <stop offset="0" stop-color="#fef3c7"/>
+      <stop offset="0.35" stop-color="#fbbf24"/>
+      <stop offset="0.7" stop-color="#f59e0b" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#f59e0b" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="detector" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#334155"/>
+      <stop offset="1" stop-color="#1e293b"/>
+    </linearGradient>
+  </defs>
+  <circle cx="256" cy="214" r="240" fill="url(#halo)"/>
+
+  <!-- the gamma camera head, above the patient -->
+  <rect x="104" y="40" width="304" height="26" rx="8" fill="url(#detector)" stroke="#7dd3fc" stroke-opacity="0.6" stroke-width="2.5"/>
+  <g stroke="#475569" stroke-width="2">
+    <path d="M120 66 L120 74"/>
+    <path d="M136 66 L136 74"/>
+    <path d="M152 66 L152 74"/>
+    <path d="M168 66 L168 74"/>
+    <path d="M184 66 L184 74"/>
+    <path d="M200 66 L200 74"/>
+    <path d="M216 66 L216 74"/>
+    <path d="M232 66 L232 74"/>
+    <path d="M248 66 L248 74"/>
+    <path d="M264 66 L264 74"/>
+    <path d="M280 66 L280 74"/>
+    <path d="M296 66 L296 74"/>
+    <path d="M312 66 L312 74"/>
+    <path d="M328 66 L328 74"/>
+    <path d="M344 66 L344 74"/>
+    <path d="M360 66 L360 74"/>
+    <path d="M376 66 L376 74"/>
+    <path d="M392 66 L392 74"/>
+  </g>
+
+  <!-- the scan it reads out: anterior and posterior views -->
+  <rect x="104" y="82" width="304" height="300" rx="14" fill="#020617" stroke="#7dd3fc" stroke-opacity="0.6" stroke-width="3"/>
+  <g transform="translate(190 96) scale(0.88)">
+      <g fill="#334155">
+        <circle cx="0" cy="22" r="19"/>
+        <rect x="-8" y="38" width="16" height="16"/>
+        <path d="M-40 54 L40 54 Q48 56 46 66 L38 150 Q36 172 26 178 L-26 178 Q-36 172 -38 150 L-46 66 Q-48 56 -40 54 Z"/>
+      </g>
+      <g fill="none" stroke="#334155" stroke-linecap="round">
+        <path d="M-42 62 L-54 140 L-60 196" stroke-width="15"/>
+        <path d="M42 62 L54 140 L60 196" stroke-width="15"/>
+        <path d="M-14 172 L-18 240 L-20 296" stroke-width="22"/>
+        <path d="M14 172 L18 240 L20 296" stroke-width="22"/>
+      </g>
+      <!-- the skeleton the tracer outlines -->
+      <g fill="none" stroke="#64748b" stroke-linecap="round" stroke-opacity="0.8">
+        <path d="M0 44 L0 156" stroke-width="5"/>
+        <path d="M-34 58 L-6 60 M34 58 L6 60" stroke-width="3"/>
+        <path d="M-6 76 C-22 74 -30 82 -32 92 M6 76 C22 74 30 82 32 92 M-6 92 C-22 90 -30 98 -32 108 M6 92 C22 90 30 98 32 108 M-6 108 C-20 106 -28 114 -30 122 M6 108 C20 106 28 114 30 122" stroke-width="2.5"/>
+        <path d="M-6 150 C-30 146 -32 166 -14 172 M6 150 C30 146 32 166 14 172" stroke-width="3"/>
+        <path d="M-15 178 L-18 240 L-20 290 M15 178 L18 240 L20 290" stroke-width="4"/>
+        <path d="M-44 64 L-54 140 L-59 190 M44 64 L54 140 L59 190" stroke-width="3"/>
+        <circle cx="0" cy="22" r="13" stroke-width="2.5"/>
+      </g>
+      <circle cx="0" cy="166" r="16" fill="url(#hot)" opacity="1"/>
+      <circle cx="-16" cy="116" r="8" fill="url(#hot)" opacity="0.45"/>
+      <circle cx="16" cy="116" r="8" fill="url(#hot)" opacity="0.45"/>
+      <circle cx="26" cy="84" r="9" fill="url(#hot)" opacity="0.95"/>
+      <circle cx="-4" cy="132" r="8" fill="url(#hot)" opacity="0.9"/>
+      <circle cx="-18" cy="228" r="10" fill="url(#hot)" opacity="0.95"/>
+      <circle cx="0" cy="22" r="9" fill="url(#hot)" opacity="0.35"/>
+  </g>
+  <g transform="translate(322 96) scale(0.88)">
+      <g fill="#334155">
+        <circle cx="0" cy="22" r="19"/>
+        <rect x="-8" y="38" width="16" height="16"/>
+        <path d="M-40 54 L40 54 Q48 56 46 66 L38 150 Q36 172 26 178 L-26 178 Q-36 172 -38 150 L-46 66 Q-48 56 -40 54 Z"/>
+      </g>
+      <g fill="none" stroke="#334155" stroke-linecap="round">
+        <path d="M-42 62 L-54 140 L-60 196" stroke-width="15"/>
+        <path d="M42 62 L54 140 L60 196" stroke-width="15"/>
+        <path d="M-14 172 L-18 240 L-20 296" stroke-width="22"/>
+        <path d="M14 172 L18 240 L20 296" stroke-width="22"/>
+      </g>
+      <!-- the skeleton the tracer outlines -->
+      <g fill="none" stroke="#64748b" stroke-linecap="round" stroke-opacity="0.8">
+        <path d="M0 44 L0 156" stroke-width="5"/>
+        <path d="M-34 58 L-6 60 M34 58 L6 60" stroke-width="3"/>
+        <path d="M-6 76 C-22 74 -30 82 -32 92 M6 76 C22 74 30 82 32 92 M-6 92 C-22 90 -30 98 -32 108 M6 92 C22 90 30 98 32 108 M-6 108 C-20 106 -28 114 -30 122 M6 108 C20 106 28 114 30 122" stroke-width="2.5"/>
+        <path d="M-6 150 C-30 146 -32 166 -14 172 M6 150 C30 146 32 166 14 172" stroke-width="3"/>
+        <path d="M-15 178 L-18 240 L-20 290 M15 178 L18 240 L20 290" stroke-width="4"/>
+        <path d="M-44 64 L-54 140 L-59 190 M44 64 L54 140 L59 190" stroke-width="3"/>
+        <circle cx="0" cy="22" r="13" stroke-width="2.5"/>
+      </g>
+      <circle cx="0" cy="166" r="14" fill="url(#hot)" opacity="0.85"/>
+      <circle cx="-16" cy="116" r="11" fill="url(#hot)" opacity="0.8"/>
+      <circle cx="16" cy="116" r="11" fill="url(#hot)" opacity="0.8"/>
+      <circle cx="-26" cy="84" r="9" fill="url(#hot)" opacity="0.95"/>
+      <circle cx="4" cy="132" r="9" fill="url(#hot)" opacity="0.95"/>
+      <circle cx="18" cy="228" r="9" fill="url(#hot)" opacity="0.85"/>
+      <circle cx="0" cy="22" r="9" fill="url(#hot)" opacity="0.35"/>
+  </g>
+  <g font-family="Avenir Next, Helvetica Neue, Arial" font-weight="600" font-size="15" letter-spacing="2" fill="#94a3b8" text-anchor="middle">
+    <text x="190" y="372">ANT</text><text x="322" y="372">POST</text>
+  </g>
+  <path d="M256 96 L256 362" stroke="#334155" stroke-width="2" stroke-dasharray="6 6"/>
+
+  <rect x="196" y="420" width="120" height="54" rx="27" fill="#0ea5e9" fill-opacity="0.2" stroke="#7dd3fc" stroke-opacity="0.5" stroke-width="2"/>
+  <text x="256" y="458" text-anchor="middle" font-family="Avenir Next, Helvetica Neue, Arial" font-weight="700" font-size="32" letter-spacing="4" fill="#e0f2fe">NM</text>
+</svg>

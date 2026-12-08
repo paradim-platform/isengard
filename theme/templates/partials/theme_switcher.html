@@ -1,0 +1,17 @@
+{% load i18n icons static %}
+{% comment %}
+  Theme switcher of the header, next to the language picker (base.html and the sign-in pages). A click turns the page to the
+  other theme at once and stores the choice in the theme cookie for a year (js/theme_switcher.js), so that the next pages and
+  visits are drawn in it by the server (apps/core/theme.py). The icon is the theme a click switches to: the sun on the dark
+  theme, the moon on the light one. data-title-<theme>: the label of the button on that theme.
+{% endcomment %}
+{% translate "Switch to light theme" as to_light %}{% translate "Switch to dark theme" as to_dark %}
+<button type="button" id="theme-switcher" data-cookie="{{ ui_theme_cookie }}" data-max-age="{{ ui_theme_cookie_age }}"
+        data-title-dark="{{ to_light }}" data-title-light="{{ to_dark }}"
+        title="{% if ui_theme == 'light' %}{{ to_dark }}{% else %}{{ to_light }}{% endif %}"
+        aria-label="{% if ui_theme == 'light' %}{{ to_dark }}{% else %}{{ to_light }}{% endif %}"
+        class="inline-flex cursor-pointer items-center justify-center rounded-lg border border-white/15 p-1.5 text-slate-300 transition hover:bg-white/10 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400">
+    {% icon "sun" "h-4 w-4 light:hidden" %}
+    {% icon "moon" "hidden h-4 w-4 light:block" %}
+</button>
+<script src="{% static 'js/theme_switcher.js' %}" defer></script>

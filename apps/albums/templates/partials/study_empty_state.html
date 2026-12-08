@@ -1,0 +1,15 @@
+{% load i18n %}
+{% comment %}The album page without a study to list, in either view: none in the album, or none matching the filters. A folder
+holds no studies of its own, only its sub-albums do.{% endcomment %}
+<div class="rounded-lg border border-dashed border-white/15 bg-white/5 px-6 py-12 text-center">
+    {% if filters.active %}
+    <h3 class="text-lg font-semibold text-white">{% translate "No matching studies" %}</h3>
+    <p class="mt-2 text-sm text-slate-400">{% translate "No study of this album matches the filters." %}</p>
+    {% elif album.is_folder %}
+    <h3 class="text-lg font-semibold text-white">{% translate "No studies in this folder" %}</h3>
+    <p class="mt-2 text-sm text-slate-400">{% translate "A folder holds no studies of its own: its sub-albums do." %}</p>
+    {% else %}
+    <h3 class="text-lg font-semibold text-white">{% translate "No studies" %}</h3>
+    <p class="mt-2 text-sm text-slate-400">{% translate "There are no studies in this album." %}</p>
+    {% endif %}
+</div>

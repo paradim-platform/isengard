@@ -1,0 +1,63 @@
+{% load i18n %}
+<div id="upload-results-container"
+     class="fixed bottom-6 right-6 z-50 w-80 bg-slate-800/90 backdrop-blur-sm rounded-xl p-4 shadow-xl border border-white/10 ">
+    <div class="flex items-center gap-2 pb-2 mb-3 border-b border-white/10 justify-between mb-2">
+    <span id="result-title" class="text-sm font-semibold text-white">
+        {% if type == 'success' %}
+            ✅ {% translate "All files successfully uploaded" %}
+        {% elif type == 'partial' %}
+            ⚠️ {% translate "Some files could not be imported" %}
+        {% else %}
+            ❌ {% translate "No files could be imported" %}
+        {% endif %}
+    </span>
+        <span id="result-count"
+              class="text-sm font-semibold text-slate-400">{{ success_count }} / {{ total_count }}</span>
+    </div>
+    {% if type == 'partial' or type == 'error' %}
+    <div id="result-details" class="text-sm text-yellow-400 mt-2">
+        {% translate "Failed files:" %}
+    </div>
+
+    {% for ff in failed_files|slice:":10" %}
+    <div class="text-sm text-slate-300">
+        • {{ ff.name }}
+    </div>
+    <div class="text-xs text-slate-400 ml-3 mb-1">
+        {{ ff.error }}
+    </div>
+    {% endfor %}
+
+    {% if failed_count > 10 %}
+    <div class="text-sm text-slate-400 mt-1">
+        {% blocktranslate with count=failed_count|add:"-10" %}... and {{ count }} more{% endblocktranslate %}
+    </div>
+    {% endif %}
+    {% endif %}
+
+    {% if type == 'partial' or type == 'error' %}
+    <div id="result-options-btn"
+         class="flex items-center justify-between mb-2 mt-3 gap-2">
+        <button type="button"
+                onclick="document.getElementById('upload-result').style.display = 'none'"
+                class="flex-1 rounded-md bg-slate-700 px-4 py-2 text-sm text-white hover:bg-slate-600">
+            {% translate "Cancel" %}
+        </button>
+        <button type="button"
+                onclick="retryAllFiles()"
+                class="flex-1 rounded-md bg-sky-500 px-4 py-2 text-sm text-white hover:bg-sky-400">
+            {% translate "Retry All" %}
+        </button>
+    </div>
+    {% endif %}
+</div>
+{% if type == 'success' %}
+<script>
+    setTimeout(() => {
+        const uploadResult = document.getElementById('upload-result');
+        if (uploadResult) {
+            uploadResult.style.display = 'none';
+        }
+    }, 3000);
+</script>
+{% endif %}

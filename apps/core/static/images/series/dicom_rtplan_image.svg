@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="halo" cx="256" cy="214" r="240" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#0ea5e9" stop-opacity="0.24"/>
+      <stop offset="0.6" stop-color="#0ea5e9" stop-opacity="0.05"/>
+      <stop offset="1" stop-color="#0ea5e9" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="field" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#7dd3fc" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#7dd3fc" stop-opacity="0.08"/>
+    </linearGradient>
+    <linearGradient id="field30" gradientUnits="userSpaceOnUse" x1="321" y1="87.6" x2="250.5" y2="217.1"><stop offset="0" stop-color="#7dd3fc" stop-opacity="0.5"/><stop offset="1" stop-color="#7dd3fc" stop-opacity="0.06"/></linearGradient>
+    <linearGradient id="field110" gradientUnits="userSpaceOnUse" x1="385.2" y1="263.9" x2="241" y2="184.4"><stop offset="0" stop-color="#7dd3fc" stop-opacity="0.5"/><stop offset="1" stop-color="#7dd3fc" stop-opacity="0.06"/></linearGradient>
+    <linearGradient id="field215" gradientUnits="userSpaceOnUse" x1="164.3" y1="333.6" x2="275.9" y2="176.4"><stop offset="0" stop-color="#7dd3fc" stop-opacity="0.5"/><stop offset="1" stop-color="#7dd3fc" stop-opacity="0.06"/></linearGradient>
+    <linearGradient id="field300" gradientUnits="userSpaceOnUse" x1="121.6" y1="141" x2="284.3" y2="204.8"><stop offset="0" stop-color="#7dd3fc" stop-opacity="0.5"/><stop offset="1" stop-color="#7dd3fc" stop-opacity="0.06"/></linearGradient>
+  </defs>
+  <circle cx="256" cy="214" r="240" fill="url(#halo)"/>
+
+  <!-- the gantry, and its angles -->
+  <circle cx="248" cy="214" r="150" fill="#0f172a" stroke="#7dd3fc" stroke-opacity="0.55" stroke-width="2.5"/>
+  <g stroke="#64748b" stroke-linecap="round">
+    <path d="M248 64 L248 78" stroke-width="3"/>
+    <path d="M274 66.3 L272.7 74.2" stroke-width="2"/>
+    <path d="M299.3 73 L296.6 80.6" stroke-width="2"/>
+    <path d="M323 84.1 L316 96.2" stroke-width="3"/>
+    <path d="M344.4 99.1 L339.3 105.2" stroke-width="2"/>
+    <path d="M362.9 117.6 L356.8 122.7" stroke-width="2"/>
+    <path d="M377.9 139 L365.8 146" stroke-width="3"/>
+    <path d="M389 162.7 L381.4 165.4" stroke-width="2"/>
+    <path d="M395.7 188 L387.8 189.3" stroke-width="2"/>
+    <path d="M398 214 L384 214" stroke-width="3"/>
+    <path d="M395.7 240 L387.8 238.7" stroke-width="2"/>
+    <path d="M389 265.3 L381.4 262.6" stroke-width="2"/>
+    <path d="M377.9 289 L365.8 282" stroke-width="3"/>
+    <path d="M362.9 310.4 L356.8 305.3" stroke-width="2"/>
+    <path d="M344.4 328.9 L339.3 322.8" stroke-width="2"/>
+    <path d="M323 343.9 L316 331.8" stroke-width="3"/>
+    <path d="M299.3 355 L296.6 347.4" stroke-width="2"/>
+    <path d="M274 361.7 L272.7 353.8" stroke-width="2"/>
+    <path d="M248 364 L248 350" stroke-width="3"/>
+    <path d="M222 361.7 L223.3 353.8" stroke-width="2"/>
+    <path d="M196.7 355 L199.4 347.4" stroke-width="2"/>
+    <path d="M173 343.9 L180 331.8" stroke-width="3"/>
+    <path d="M151.6 328.9 L156.7 322.8" stroke-width="2"/>
+    <path d="M133.1 310.4 L139.2 305.3" stroke-width="2"/>
+    <path d="M118.1 289 L130.2 282" stroke-width="3"/>
+    <path d="M107 265.3 L114.6 262.6" stroke-width="2"/>
+    <path d="M100.3 240 L108.2 238.7" stroke-width="2"/>
+    <path d="M98 214 L112 214" stroke-width="3"/>
+    <path d="M100.3 188 L108.2 189.3" stroke-width="2"/>
+    <path d="M107 162.7 L114.6 165.4" stroke-width="2"/>
+    <path d="M118.1 139 L130.2 146" stroke-width="3"/>
+    <path d="M133.1 117.6 L139.2 122.7" stroke-width="2"/>
+    <path d="M151.6 99.1 L156.7 105.2" stroke-width="2"/>
+    <path d="M173 84.1 L180 96.2" stroke-width="3"/>
+    <path d="M196.7 73 L199.4 80.6" stroke-width="2"/>
+    <path d="M222 66.3 L223.3 74.2" stroke-width="2"/>
+  </g>
+  <g font-family="Avenir Next, Helvetica Neue, Arial" font-weight="600" font-size="15" fill="#94a3b8" text-anchor="middle">
+    <text x="248" y="54">0°</text>
+    <text x="416" y="219">90°</text>
+    <text x="248" y="386">180°</text>
+    <text x="78" y="219">270°</text>
+  </g>
+
+  <!-- the patient on the couch -->
+  <ellipse cx="248" cy="220" rx="104" ry="76" fill="#1e293b" stroke="#64748b" stroke-width="3"/>
+  <ellipse cx="248" cy="220" rx="94" ry="66" fill="#334155" fill-opacity="0.7"/>
+  <circle cx="248" cy="276" r="13" fill="#94a3b8" fill-opacity="0.55"/>
+  <path d="M136 302 L360 302" stroke="#475569" stroke-width="6" stroke-linecap="round"/>
+  <circle cx="262" cy="196" r="20" fill="#ef4444" fill-opacity="0.18" stroke="#f87171" stroke-width="2.5" stroke-dasharray="6 4"/>
+
+  <!-- the beams: gantry angle, field, aimed at the isocentre -->
+  <path d="M321 87.6 L236.9 209.7 L264.2 224.5 Z" fill="url(#field30)" transform="rotate(0)" stroke="#7dd3fc" stroke-opacity="0.35" stroke-width="1.5"/>
+  <path d="M321 87.6 L262 196" stroke="#bae6fd" stroke-width="1.5" stroke-dasharray="4 4"/>
+  <rect x="-13" y="-17" width="26" height="34" rx="6" transform="translate(324 82.4) rotate(118.5)" fill="#1e293b" stroke="#7dd3fc" stroke-width="2.5"/>
+  <text x="340" y="60.7" text-anchor="middle" font-family="Avenir Next, Helvetica Neue, Arial" font-weight="700" font-size="16" fill="#e0f2fe">B1</text>
+  <path d="M385.2 263.9 L248.3 171.1 L233.6 197.7 Z" fill="url(#field110)" transform="rotate(0)" stroke="#7dd3fc" stroke-opacity="0.35" stroke-width="1.5"/>
+  <path d="M385.2 263.9 L262 196" stroke="#bae6fd" stroke-width="1.5" stroke-dasharray="4 4"/>
+  <rect x="-13" y="-17" width="26" height="34" rx="6" transform="translate(390.8 266) rotate(-151.1)" fill="#1e293b" stroke="#7dd3fc" stroke-width="2.5"/>
+  <text x="420.9" y="282.9" text-anchor="middle" font-family="Avenir Next, Helvetica Neue, Arial" font-weight="700" font-size="16" fill="#e0f2fe">B2</text>
+  <path d="M164.3 333.6 L288 185 L263.8 167.8 Z" fill="url(#field215)" transform="rotate(0)" stroke="#7dd3fc" stroke-opacity="0.35" stroke-width="1.5"/>
+  <path d="M164.3 333.6 L262 196" stroke="#bae6fd" stroke-width="1.5" stroke-dasharray="4 4"/>
+  <rect x="-13" y="-17" width="26" height="34" rx="6" transform="translate(160.8 338.5) rotate(-54.6)" fill="#1e293b" stroke="#7dd3fc" stroke-width="2.5"/>
+  <text x="142.5" y="370.7" text-anchor="middle" font-family="Avenir Next, Helvetica Neue, Arial" font-weight="700" font-size="16" fill="#e0f2fe">B3</text>
+  <path d="M121.6 141 L278.9 218.8 L289.8 190.7 Z" fill="url(#field300)" transform="rotate(0)" stroke="#7dd3fc" stroke-opacity="0.35" stroke-width="1.5"/>
+  <path d="M121.6 141 L262 196" stroke="#bae6fd" stroke-width="1.5" stroke-dasharray="4 4"/>
+  <rect x="-13" y="-17" width="26" height="34" rx="6" transform="translate(116.4 138) rotate(21.4)" fill="#1e293b" stroke="#7dd3fc" stroke-width="2.5"/>
+  <text x="88.7" y="128" text-anchor="middle" font-family="Avenir Next, Helvetica Neue, Arial" font-weight="700" font-size="16" fill="#e0f2fe">B4</text>
+  <path d="M252 196 L272 196 M262 186 L262 206" stroke="#fef2f2" stroke-width="2.5" stroke-linecap="round"/>
+
+  <!-- the multileaf collimator, as one beam sees it -->
+  <rect x="410" y="28" width="84" height="84" rx="10" fill="#0f172a" stroke="#7dd3fc" stroke-opacity="0.6" stroke-width="2"/>
+  <g fill="#475569" stroke="#0f172a" stroke-width="1">
+    <rect x="416" y="34" width="30" height="9"/>
+    <rect x="458" y="34" width="30" height="9"/>
+    <rect x="416" y="43" width="24" height="9"/>
+    <rect x="458" y="43" width="30" height="9"/>
+    <rect x="416" y="52" width="18" height="9"/>
+    <rect x="462" y="52" width="26" height="9"/>
+    <rect x="416" y="61" width="16" height="9"/>
+    <rect x="466" y="61" width="22" height="9"/>
+    <rect x="416" y="70" width="18" height="9"/>
+    <rect x="470" y="70" width="18" height="9"/>
+    <rect x="416" y="79" width="22" height="9"/>
+    <rect x="468" y="79" width="20" height="9"/>
+    <rect x="416" y="88" width="28" height="9"/>
+    <rect x="462" y="88" width="26" height="9"/>
+    <rect x="416" y="97" width="32" height="9"/>
+    <rect x="456" y="97" width="32" height="9"/>
+  </g>
+  <path d="M446 38.5 L440 47.5 L434 56.5 L432 65.5 L434 74.5 L438 83.5 L444 92.5 L448 101.5 L456 101.5 L462 92.5 L468 83.5 L470 74.5 L466 65.5 L462 56.5 L458 47.5 L458 38.5 Z" fill="#7dd3fc" fill-opacity="0.18" stroke="#fbbf24" stroke-width="2" stroke-linejoin="round"/>
+
+  <rect x="166" y="420" width="180" height="54" rx="27" fill="#0ea5e9" fill-opacity="0.2" stroke="#7dd3fc" stroke-opacity="0.5" stroke-width="2"/>
+  <text x="256" y="458" text-anchor="middle" font-family="Avenir Next, Helvetica Neue, Arial" font-weight="700" font-size="32" letter-spacing="4" fill="#e0f2fe">RTPLAN</text>
+</svg>

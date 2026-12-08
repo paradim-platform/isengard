@@ -1,0 +1,78 @@
+{% load i18n search external_viewer buttons icons %}
+{# Swapped whole by the search form of search.html. #}
+{% external_viewer_enabled as show_external_viewer %}
+<div id="search-results" class="space-y-3">
+{% if not searchable %}
+  {% if query %}
+  <p class="text-sm text-slate-400">
+    {% blocktranslate count min_length=min_query_length %}Type at least {{ min_length }} character.{% plural %}Type at least {{ min_length }} characters.{% endblocktranslate %}
+  </p>
+  {% endif %}
+{% elif hits %}
+  <p class="text-sm text-slate-400">
+    {% if has_more %}
+      {% blocktranslate with limit=search_limit %}The first {{ limit }} studies are shown: refine the search to find the others.{% endblocktranslate %}
+    {% else %}
+      {% blocktranslate count counter=hits|length %}{{ counter }} study found.{% plural %}{{ counter }} studies found.{% endblocktranslate %}
+    {% endif %}
+  </p>
+  <div class="overflow-hidden rounded-lg border border-white/10">
+    <div class="relative overflow-x-auto">
+      <table class="min-w-full divide-y divide-white/10 text-left text-sm">
+        <thead class="bg-white/5 text-xs uppercase text-slate-400">
+          <tr>
+            <th scope="col" class="px-4 py-3 font-semibold">{% translate "Patient ID" %}</th>
+            <th scope="col" class="px-4 py-3 font-semibold">{% translate "Patient Name" %}</th>
+            <th scope="col" class="px-4 py-3 font-semibold">{% translate "Date" %}</th>
+            <th scope="col" class="px-4 py-3 font-semibold">{% translate "Description" %}</th>
+            <th scope="col" class="px-4 py-3 font-semibold">{% translate "Modalities" %}</th>
+            <th scope="col" class="px-4 py-3 font-semibold">{% translate "Albums" %}</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-white/10">
+          {% for hit in hits %}
+          <tr class="align-top transition hover:bg-white/5">
+            <td class="whitespace-nowrap px-4 py-3 font-medium text-white">{% if hit.study.patient_id %}<span class="inline-block max-w-48 truncate align-bottom" title="{{ hit.study.patient_id }}">{{ hit.study.patient_id|highlight:query }}</span> {% copy_button hit.study.patient_id %}{% else %}—{% endif %}</td>
+            <td class="whitespace-nowrap px-4 py-3 text-slate-300">{% if hit.study.patient_name %}<span class="inline-block max-w-48 truncate align-bottom" title="{{ hit.study.patient_name }}">{{ hit.study.patient_name|highlight:query }}</span> {% copy_button hit.study.patient_name %}{% else %}—{% endif %}</td>
+            <td class="whitespace-nowrap px-4 py-3 text-slate-300">{{ hit.study.date|date:"j F Y"|default:"—" }}</td>
+            <td class="px-4 py-3 text-slate-300">
+              {% if hit.study.description %}{{ hit.study.description|highlight:query }} {% copy_button hit.study.description %}{% else %}<span class="italic text-slate-500">{% translate "No description" %}</span>{% endif %}
+              {% if hit.study.accession_number %}<div class="text-xs text-slate-500">{% translate "Accession number:" %} {{ hit.study.accession_number|highlight:query }}</div>{% endif %}
+            </td>
+            <td class="whitespace-nowrap px-4 py-3 text-slate-300">{{ hit.modalities|join:", "|default:"—" }}</td>
+            <td class="px-4 py-3">
+              {# Each album opens filtered on the patient, so the study is easy to spot among the others. #}
+              <ul class="flex min-w-48 flex-col gap-1">
+                {% for album in hit.albums %}
+                <li class="flex items-center gap-1">
+                  <a href="{% url 'album_studies' album.album_id %}{% if hit.study.patient_id %}?patient_id={{ hit.study.patient_id|urlencode }}{% endif %}"
+                     class="inline-flex min-w-0 max-w-full items-baseline gap-1 rounded-md border border-white/10 bg-white/5 px-2 py-1 text-xs transition hover:border-sky-400/60 hover:bg-white/10">
+                    <span class="truncate text-slate-400">{{ album.project.name }} ›</span>
+                    <span class="truncate font-medium text-sky-300">{{ album.name }}</span>
+                  </a>
+                  {# The viewer shows the study as this album does: a sub-album adds its own series to its parent's. #}
+                  {% if show_external_viewer %}
+                  <a href="{% url 'open_viewer' album_id=album.album_id study_id=hit.study.orthanc_id %}" target="_blank" rel="noopener"
+                     title="{% blocktranslate with album=album.name %}Open in the viewer, as in {{ album }}{% endblocktranslate %}"
+                     aria-label="{% blocktranslate with album=album.name %}Open in the viewer, as in {{ album }}{% endblocktranslate %}"
+                     class="shrink-0 rounded-md p-1 text-slate-400 transition hover:bg-white/10 hover:text-sky-300">
+                    {% icon "eye" "h-4 w-4" %}
+                  </a>
+                  {% endif %}
+                </li>
+                {% endfor %}
+              </ul>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% else %}
+  <div class="rounded-lg border border-dashed border-white/15 bg-white/5 px-6 py-12 text-center">
+    <h3 class="text-lg font-semibold text-white">{% translate "No matching studies" %}</h3>
+    <p class="mt-2 text-sm text-slate-400">{% if query %}{% blocktranslate %}No study of the albums you can see matches “{{ query }}”.{% endblocktranslate %}{% else %}{% translate "No study of the albums you can see matches these filters." %}{% endif %}</p>
+  </div>
+{% endif %}
+</div>

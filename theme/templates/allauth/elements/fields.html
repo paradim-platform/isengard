@@ -1,0 +1,42 @@
+{% load allauth %}
+<div class="space-y-5">
+  {% for field in attrs.form.visible_fields %}
+    <div class="space-y-2">
+      {% if field.widget_type != "checkbox" and field.widget_type != "radio" %}
+        <label for="{{ field.id_for_label }}" class="block text-sm font-medium text-slate-200">
+          {{ field.label }}
+        </label>
+      {% endif %}
+
+      {% if field.widget_type == "checkbox" %}
+        <div class="flex items-center gap-3">
+          <input type="checkbox"
+                 name="{{ field.html_name }}"
+                 id="{{ field.id_for_label }}"
+                 {% if field.value %}checked{% endif %}
+                 class="h-4 w-4 rounded border-white/20 bg-white/10 text-sky-500 focus:ring-sky-400">
+          <label for="{{ field.id_for_label }}" class="text-sm text-slate-300">{{ field.label }}</label>
+        </div>
+      {% else %}
+        <input type="{{ field.field.widget.input_type|default:'text' }}"
+               name="{{ field.html_name }}"
+               id="{{ field.id_for_label }}"
+               {% if field.value %}value="{{ field.value }}"{% endif %}
+               {% if field.field.required %}required{% endif %}
+               {% if field.field.widget.attrs.placeholder %}placeholder="{{ field.field.widget.attrs.placeholder }}"{% endif %}
+               {% if field.field.widget.attrs.autocomplete %}autocomplete="{{ field.field.widget.attrs.autocomplete }}"{% endif %}
+               class="w-full rounded-md border border-white/10 bg-white/10 px-3 py-2.5 text-white outline-none ring-sky-400/40 transition placeholder:text-slate-500 focus:border-sky-300 focus:ring-4">
+      {% endif %}
+
+      {% if field.errors %}
+        {% for error in field.errors %}
+          <p class="text-xs text-red-300">{{ error }}</p>
+        {% endfor %}
+      {% endif %}
+
+      {% if field.help_text %}
+        <span class="text-xs text-slate-500">{{ field.help_text }}</span>
+      {% endif %}
+    </div>
+  {% endfor %}
+</div>

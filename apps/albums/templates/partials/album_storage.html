@@ -1,0 +1,6 @@
+{% load i18n %}
+{# The storage of the album in Orthanc, loaded by album_studies.html when the user asks for it. Summed from the counters Isengard keeps (DB-03): the tooltip says when they were last checked against Orthanc. #}
+<span{% if storage.checked_at %} title="{% blocktranslate with date=storage.checked_at|date:'j F Y H:i' %}As known to Isengard, checked against Orthanc on {{ date }}{% endblocktranslate %}"{% endif %}>{{ storage.size|filesizeformat }} · {% blocktranslate count count=storage.instance_count %}{{ count }} instance{% plural %}{{ count }} instances{% endblocktranslate %}</span>
+{% if storage.unavailable_count %}
+<span class="text-amber-300" title="{% translate 'Orthanc could not describe these series: they are left out of the size' %}">({% blocktranslate count count=storage.unavailable_count %}{{ count }} series unknown{% plural %}{{ count }} series unknown{% endblocktranslate %})</span>
+{% endif %}

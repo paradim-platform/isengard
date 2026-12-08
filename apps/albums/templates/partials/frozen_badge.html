@@ -1,0 +1,9 @@
+{% load i18n icons %}
+{# A frozen album (apps.albums.services.freeze): its studies never change. Expects `album`. #}
+{% if album.is_frozen %}
+<span class="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-sky-400/30 bg-sky-500/10 px-2.5 py-0.5 text-xs font-semibold text-sky-200"
+      title="{% translate 'Nobody can add or remove studies from this album.' %}">
+    {% icon "lock" "h-3.5 w-3.5" %}
+    {% blocktranslate trimmed with date=album.frozen_at|date:"j M Y" %}Frozen on {{ date }}{% endblocktranslate %}
+</span>
+{% endif %}

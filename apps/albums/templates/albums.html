@@ -1,0 +1,180 @@
+{% extends "base.html" %}
+{% load i18n sorting %}
+
+{% block content %}
+  <section class="space-y-6">
+<div class="flex flex-col gap-4 border-b border-white/10 pb-6 sm:flex-row sm:items-end sm:justify-between">
+  <div>
+    <a href="{% url 'list_projects' %}"
+       class="text-sm text-sky-400 hover:text-sky-300">← {% translate "Back to projects" %}</a>
+    <h2 class="mt-2 text-2xl font-semibold text-white">{{ project.name }}</h2>
+    <p class="mt-2 max-w-2xl whitespace-pre-line break-words text-sm text-slate-300">{% if project.description %}{{ project.description }}{% else %}<span class="italic">{% translate "No description" %}</span>{% endif %}</p>
+    <dl class="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-sm text-slate-300">
+      <div class="flex gap-1">
+        <dt class="text-slate-400">{% translate "Public:" %}</dt>
+        <dd>{{ project.public|yesno:_("Yes,No") }}</dd>
+      </div>
+      <div class="flex gap-1">
+        <dt class="text-slate-400">{% translate "Ethics number:" %}</dt>
+        <dd>{{ project.ethics_number|default:"—" }}</dd>
+      </div>
+      <div class="flex gap-1">
+        <dt class="text-slate-400">{% translate "Created:" %}</dt>
+        <dd>{{ project.created_at|date:"j F Y H:i" }}</dd>
+      </div>
+      <div class="flex gap-1">
+        <dt class="text-slate-400">{% translate "Last updated:" %}</dt>
+        <dd>{{ project.last_update|date:"j F Y H:i" }}</dd>
+      </div>
+    </dl>
+  </div>
+
+  <div class="flex flex-wrap items-center gap-3">
+    {# One page for the details and the members of the project. #}
+    <a {% if is_project_admin %}href="{% url 'edit_project' project.id %}?next={{ request.path|urlencode }}"{% else %}role="link" aria-disabled="true" tabindex="-1" title="{% translate 'Only project stewards can edit this project' %}"{% endif %}
+       class="inline-flex items-center justify-center gap-2 rounded-lg border border-white/15 px-4 py-2 text-sm font-semibold text-white transition hover:bg-white/10 {% if not is_project_admin %}btn-locked{% endif %}">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="h-4 w-4" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.325.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 0 1 1.37.49l1.296 2.247a1.125 1.125 0 0 1-.26 1.431l-1.003.827c-.293.241-.438.613-.43.992a7.723 7.723 0 0 1 0 .255c-.008.378.137.75.43.991l1.004.827c.424.35.534.955.26 1.43l-1.298 2.247a1.125 1.125 0 0 1-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.47 6.47 0 0 1-.22.128c-.331.183-.581.495-.644.869l-.213 1.281c-.09.543-.56.94-1.11.94h-2.594c-.55 0-1.019-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 0 1-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 0 1-1.369-.49l-1.297-2.247a1.125 1.125 0 0 1 .26-1.431l1.004-.827c.292-.24.437-.613.43-.991a6.932 6.932 0 0 1 0-.255c.007-.38-.138-.751-.43-.992l-1.004-.827a1.125 1.125 0 0 1-.26-1.43l1.297-2.247a1.125 1.125 0 0 1 1.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.086.22-.128.332-.183.582-.495.644-.869l.214-1.28Z" />
+        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
+      </svg>
+      {% translate "Settings" %}
+    </a>
+    <a {% if is_project_admin %}href="{% url 'create_album' %}?project={{ project.id }}"{% else %}role="link" aria-disabled="true" tabindex="-1" title="{% translate 'Only project stewards can create albums' %}"{% endif %}
+       class="inline-flex items-center justify-center gap-2 rounded-lg bg-sky-500 px-4 py-2 text-sm font-semibold text-white transition hover:bg-sky-400 focus:outline-none focus:ring-2 focus:ring-sky-400 focus:ring-offset-2 focus:ring-offset-slate-900 {% if not is_project_admin %}btn-locked{% endif %}">
+      + {% translate "New album" %}
+    </a>
+  </div>
+</div>
+
+    {% include "partials/project_statistics.html" %}
+
+    {% if has_albums %}
+    {# method="get": the URL holds the filter, which works without JS. HTMX swaps the table as the user types; the sort links keep it. #}
+    <form id="album-filters" method="get" role="search"
+          hx-get="{{ request.path }}"
+          hx-target="#albums-table"
+          hx-select="#albums-table"
+          hx-swap="outerHTML"
+          hx-trigger="input changed delay:300ms from:input[name='search'], submit"
+          hx-replace-url="true">
+      <input type="hidden" name="sort" value="{{ sort }}">
+      {% if selected_category != 'all' %}<input type="hidden" name="category" value="{{ selected_category }}">{% endif %}
+      {% if keyword %}<input type="hidden" name="keyword" value="{{ keyword }}">{% endif %}
+      <input type="search" name="search" value="{{ search }}" data-shortcut-focus aria-keyshortcuts="/" placeholder="{% translate 'Filter albums by name or description…' %}"
+             aria-label="{% translate 'Filter albums by name or description' %}"
+             class="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-sky-400 focus:outline-none sm:max-w-sm">
+      <noscript>
+        <button type="submit" class="mt-2 rounded-lg bg-sky-500 px-4 py-2 text-sm font-semibold text-white sm:ml-2 sm:mt-0">{% translate "Apply" %}</button>
+      </noscript>
+    </form>
+    {% if keyword_links %}
+    {# FEAT-06: the keywords of the albums of the project; one filters the tree, as the search does (with the ancestors of a match). #}
+    <ul class="flex flex-wrap items-center gap-2" aria-label="{% translate 'Keywords' %}">
+      {% for link in keyword_links %}
+      <li><a href="{{ link.url }}"{% if link.active %} aria-current="true" title="{% translate 'Show every album' %}"{% endif %}
+             class="rounded-full px-2.5 py-0.5 text-xs font-medium transition {% if link.active %}bg-sky-500 text-white hover:bg-sky-400{% else %}bg-sky-500/15 text-sky-200 hover:bg-sky-500/25{% endif %}">{{ link.name }}{% if link.active %} &times;{% endif %}</a></li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+    {% endif %}
+
+    <div id="albums-table"{% if search or keyword %} data-searching{% endif %}>
+    {% if albums %}
+      <div class="overflow-hidden rounded-lg border border-white/10">
+        <div class="relative overflow-x-auto">
+          {# The title and button of the dialog that confirms the deletion of an album (post_form.js), once for all the rows. #}
+          <table class="min-w-full divide-y divide-white/10 text-left text-sm" data-confirm-title="{% translate 'Delete album' %}" data-confirm-label="{% translate 'Delete' %}">
+            <thead class="bg-white/5 text-xs uppercase text-slate-400">
+              <tr>
+                {# Plain links (full reload), like the category filter of the statistics. #}
+                {% sortable_th _("Name") "name" sort %}
+                {# The curation level of each album, as a swatch in the color of its medal. #}
+                {% sortable_th _("Curation") "curation" sort %}
+                {% sortable_th _("Category") "category" sort %}
+                {% sortable_th _("Studies") "studies" sort %}
+                {% sortable_th _("Series") "series" sort %}
+                {% sortable_th _("Modalities") "modalities" sort %}
+                {% sortable_th _("Sub-albums") "sub_albums" sort %}
+                {% sortable_th _("Last updated") "updated" sort %}
+                {% sortable_th _("Admin") "admin" sort %}
+                <th scope="col" class="px-4 py-3 font-semibold"><span class="sr-only">{% translate "Actions" %}</span></th>
+              </tr>
+            </thead>
+            {% include "partials/album_page_rows.html" %}
+          </table>
+        </div>
+      </div>
+    {% elif search or keyword %}
+      <div class="rounded-lg border border-dashed border-white/15 bg-white/5 px-6 py-12 text-center">
+        <h3 class="text-lg font-semibold text-white">{% translate "No matching albums" %}</h3>
+        <p class="mt-2 text-sm text-slate-400">{% if search %}{% blocktranslate %}No album of this project matches “{{ search }}”.{% endblocktranslate %}{% else %}{% blocktranslate %}No album of this project has the keyword “{{ keyword }}”.{% endblocktranslate %}{% endif %}</p>
+      </div>
+    {% else %}
+      <div class="rounded-lg border border-dashed border-white/15 bg-white/5 px-6 py-12 text-center">
+        <h3 class="text-lg font-semibold text-white">{% translate "No albums yet" %}</h3>
+        <p class="mt-2 text-sm text-slate-400">
+          {% translate "Created albums will appear here automatically." %}
+        </p>
+      </div>
+    {% endif %}
+    </div>
+  </section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  // Folding of the album tree. The folded albums are remembered per project in this browser; while a filter is applied,
+  // the tree opens unfolded, so that no match is hidden, and folding is not remembered.
+  const COLLAPSED_ALBUMS_KEY = 'isengard.collapsedAlbums.{{ project.id }}';
+
+  // Held on #albums-table: a filter swaps it for a new one, which starts from the remembered state again.
+  function collapsedAlbums(table) {
+    if (!table.collapsedAlbums) {
+      table.collapsedAlbums = new Set();
+      if (!table.hasAttribute('data-searching')) {
+        try {
+          JSON.parse(localStorage.getItem(COLLAPSED_ALBUMS_KEY) || '[]').forEach((id) => table.collapsedAlbums.add(id));
+        } catch (e) { /* storage blocked or corrupt: start unfolded */ }
+      }
+    }
+    return table.collapsedAlbums;
+  }
+
+  // Rows come depth-first, a parent before its sub-albums, also across the pages of the infinite scroll.
+  function renderAlbumTree() {
+    const table = document.getElementById('albums-table');
+    if (!table) return;
+    const collapsed = collapsedAlbums(table);
+    const hidden = new Set();
+    for (const body of table.querySelectorAll('tbody[data-album]')) {
+      const parent = body.dataset.parent;
+      const isHidden = Boolean(parent) && (collapsed.has(parent) || hidden.has(parent));
+      if (isHidden) hidden.add(body.dataset.album);
+      body.classList.toggle('hidden', isHidden);
+      body.querySelector('.album-toggle')?.setAttribute('aria-expanded', String(!collapsed.has(body.dataset.album)));
+    }
+  }
+
+  function toggleAlbumBranch(button) {
+    const table = document.getElementById('albums-table');
+    const collapsed = collapsedAlbums(table);
+    const id = button.closest('tbody').dataset.album;
+    if (collapsed.has(id)) collapsed.delete(id); else collapsed.add(id);
+    if (!table.hasAttribute('data-searching')) {
+      try { localStorage.setItem(COLLAPSED_ALBUMS_KEY, JSON.stringify([...collapsed])); } catch (e) { /* not remembered */ }
+    }
+    renderAlbumTree();
+  }
+
+  // A click on a row opens its album, unless it lands on a control of the row (fold, name, copy, star, edit, delete): one
+  // listener for every row, also those of the infinite scroll, rather than an onclick on each.
+  document.addEventListener('click', (event) => {
+    const row = event.target.closest('#albums-table tr[data-href]');
+    if (row && !event.target.closest('a, button, input, label')) window.location.href = row.dataset.href;
+  });
+
+  renderAlbumTree();
+  // A page of the infinite scroll, or a table swapped by the filter.
+  document.addEventListener('htmx:afterSettle', renderAlbumTree);
+</script>
+{% endblock %}

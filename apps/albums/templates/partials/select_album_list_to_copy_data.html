@@ -1,0 +1,35 @@
+{% load i18n %}
+{% if not can_copy and not is_finished_loading %}
+<div class="flex items-center justify-center py-4">
+    <div class="w-6 h-6 border-2 border-sky-500 border-t-transparent rounded-full animate-spin"></div>
+</div>
+{% elif not can_copy %}
+<p class="text-sm text-red-400">{% translate "You do not have the required permission to copy data to other albums." %}</p>
+{% else %}
+
+{# The album tree of the source's project: each sub-album under its parent albums. #}
+{% for album in albums %}
+{% if album.is_destination %}
+<button
+        class="flex w-full items-center gap-1.5 text-left {% if album.level == 0 %}pl-3{% elif album.level == 1 %}pl-6{% elif album.level == 2 %}pl-9{% elif album.level == 3 %}pl-12{% else %}pl-15{% endif %} pr-3 py-2 text-sm text-slate-300 hover:bg-slate-800/50 rounded-lg transition cursor-pointer"
+        hx-post="{% url 'copy_data_to_album' album_id=main_album.album_id %}"
+        hx-target="#toast"
+        hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'
+        hx-vals='js:{"album_transfer": "{{ album.album_id }}", "selected_series": window.selectedSeries.join()}'
+        onclick="toggleAlbumList()">
+    {% if album.level > 0 %}<span class="text-sky-400/70" aria-hidden="true">&#8627;</span>{% endif %}
+    <span class="truncate" title="{{ album.name }}">{{ album.name }}</span>
+</button>
+{% else %}
+{# A parent album shown for its place in the tree only: the user cannot add data to it. #}
+<div class="flex items-center gap-1.5 {% if album.level == 0 %}pl-3{% elif album.level == 1 %}pl-6{% elif album.level == 2 %}pl-9{% elif album.level == 3 %}pl-12{% else %}pl-15{% endif %} pr-3 py-2 text-sm text-slate-500 cursor-default"
+     title="{% if album == main_album %}{% translate 'The album you are copying from' %}{% else %}{% translate 'You need the Upload permission on this album' %}{% endif %}">
+    {% if album.level > 0 %}<span class="text-sky-400/40" aria-hidden="true">&#8627;</span>{% endif %}
+    <span class="truncate">{{ album.name }}</span>
+    {% if album == main_album %}<span class="shrink-0 text-[11px] italic">{% translate "(this album)" %}</span>{% endif %}
+</div>
+{% endif %}
+{% empty %}
+<p class="text-sm text-slate-400">{% translate "No albums available" %}</p>
+{% endfor %}
+{% endif %}

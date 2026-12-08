@@ -1,0 +1,9 @@
+{% load i18n %}
+{# The two views of the album page (FEAT-07), with the filters in force: the list is requested again and only #studies-list is swapped, like the sort headers. #}
+<nav aria-label="{% translate 'View of the studies' %}" hx-boost="true" hx-target="#studies-list" hx-select="#studies-list" hx-swap="outerHTML show:none"
+     class="inline-flex rounded-lg border border-white/10 bg-white/5 p-0.5 text-xs font-semibold">
+    <a href="{{ view_links.studies }}"{% if not patient_view %} aria-current="page"{% endif %}
+       class="rounded-md px-3 py-1 transition {% if patient_view %}text-slate-300 hover:bg-white/10 hover:text-white{% else %}bg-sky-500/20 text-sky-200{% endif %}">{% translate "Studies" %}</a>
+    <a href="{{ view_links.patients }}"{% if patient_view %} aria-current="page"{% endif %}
+       class="rounded-md px-3 py-1 transition {% if patient_view %}bg-sky-500/20 text-sky-200{% else %}text-slate-300 hover:bg-white/10 hover:text-white{% endif %}">{% translate "Patients" %}</a>
+</nav>

@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% load i18n static %}
+
+{# Tags explorer of a study: the page is a frame, filled by albums/series_tags.js with the series, their instances, and the header of one instance at a time. #}
+{% block main %}
+<main class="w-full px-4 py-4 sm:px-6">
+    <div id="tags-explorer" class="glass-panel flex h-[calc(100dvh-9rem)] min-h-[32rem] flex-col overflow-hidden">
+        <header class="flex flex-wrap items-center gap-x-4 gap-y-3 border-b border-white/10 px-4 py-3">
+            <div class="min-w-0 flex-1 basis-72">
+                <a href="{% url 'album_studies' album.album_id %}" class="text-xs text-sky-400 hover:text-sky-300">← {{ album.name }}</a>
+                {# The series shown: its modality and description, set by the script on each change of series. #}
+                <h2 class="truncate text-lg font-semibold text-white">
+                    {% translate "DICOM tags" %} · <span id="tags-series-title">{{ explorer.series.0.label }}</span>
+                </h2>
+                <p class="truncate text-xs text-slate-400">
+                    <span class="inline-block max-w-48 truncate align-bottom" title="{{ study.patient_name }}">{{ study.patient_name|default:"—" }}</span> (<span class="inline-block max-w-48 truncate align-bottom" title="{{ study.patient_id }}">{{ study.patient_id|default:"—" }}</span>) ·
+                    {{ study.description|default:_("No study description") }} · {{ study.date|date:"j F Y"|default:"—" }}
+                </p>
+            </div>
+
+            <div class="relative flex w-full items-center sm:w-80">
+                <svg class="pointer-events-none absolute left-2.5 h-4 w-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="11" cy="11" r="7" stroke-width="2"/>
+                    <path stroke-linecap="round" stroke-width="2" d="m20 20-3.5-3.5"/>
+                </svg>
+                <input id="tags-filter" type="search" placeholder="{% translate 'Filter by tag, keyword or value' %}" aria-label="{% translate 'Filter tags' %}"
+                       spellcheck="false" autocomplete="off" disabled
+                       class="w-full rounded-lg border border-white/10 bg-white/5 py-1.5 pl-8 pr-24 text-sm text-white placeholder-slate-500 focus:border-sky-400 focus:outline-none disabled:opacity-50">
+                <span id="tags-filter-count" class="pointer-events-none absolute right-2.5 text-[11px] text-slate-500">{% translate "Ctrl F" %}</span>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+                <button id="tags-expand-all" type="button" disabled title="{% translate 'Expand all sequences' %}"
+                        class="rounded-md border border-white/15 px-2.5 py-1 text-xs font-medium text-slate-200 transition hover:bg-white/10 disabled:opacity-40">{% translate "Expand all" %}</button>
+                <button id="tags-collapse-all" type="button" disabled title="{% translate 'Collapse all sequences' %}"
+                        class="rounded-md border border-white/15 px-2.5 py-1 text-xs font-medium text-slate-200 transition hover:bg-white/10 disabled:opacity-40">{% translate "Collapse all" %}</button>
+                <div class="inline-flex overflow-hidden rounded-md border border-white/15 text-xs font-medium" role="group" aria-label="{% translate 'Show keywords or names' %}">
+                    <button id="tags-show-keyword" type="button" aria-pressed="true" class="px-2.5 py-1 transition">{% translate "Keyword" %}</button>
+                    <button id="tags-show-name" type="button" aria-pressed="false" class="border-l border-white/15 px-2.5 py-1 transition">{% translate "Name" %}</button>
+                </div>
+            </div>
+
+            {# Shown by the script when the page has several series. #}
+            <div id="tags-series-nav" hidden class="flex items-center gap-1 text-xs text-slate-300" role="group" aria-label="{% translate 'Series' %}">
+                <span class="text-[10px] font-semibold uppercase tracking-wide text-slate-500">{% translate "Series" %}</span>
+                <button id="tags-series-prev" type="button" title="{% translate 'Previous series (Alt+Shift+↑)' %}" aria-label="{% translate 'Previous series' %}"
+                        class="rounded-md px-2 py-1 transition hover:bg-white/10 disabled:opacity-30">◀</button>
+                <span id="tags-series-position" class="min-w-12 text-center tabular-nums"></span>
+                <button id="tags-series-next" type="button" title="{% translate 'Next series (Alt+Shift+↓)' %}" aria-label="{% translate 'Next series' %}"
+                        class="rounded-md px-2 py-1 transition hover:bg-white/10 disabled:opacity-30">▶</button>
+            </div>
+
+            <div class="flex items-center gap-1 text-xs text-slate-300" role="group" aria-label="{% translate 'Instances' %}">
+                <span class="text-[10px] font-semibold uppercase tracking-wide text-slate-500">{% translate "Instance" %}</span>
+                <button id="tags-prev" type="button" title="{% translate 'Previous instance (Alt+↑)' %}" aria-label="{% translate 'Previous instance' %}"
+                        class="rounded-md px-2 py-1 transition hover:bg-white/10 disabled:opacity-30">◀</button>
+                <span id="tags-instance-position" class="min-w-24 text-center tabular-nums"></span>
+                <button id="tags-next" type="button" title="{% translate 'Next instance (Alt+↓)' %}" aria-label="{% translate 'Next instance' %}"
+                        class="rounded-md px-2 py-1 transition hover:bg-white/10 disabled:opacity-30">▶</button>
+            </div>
+        </header>
+
+        <div class="grid min-h-0 flex-1 grid-cols-1 grid-rows-[minmax(0,1fr)_auto] lg:grid-cols-[14rem_minmax(0,1fr)_22rem] lg:grid-rows-1">
+            <nav id="tags-instances" aria-label="{% translate 'Series and instances' %}" class="hidden min-h-0 overflow-y-auto border-r border-white/10 lg:block"></nav>
+
+            <section class="flex min-h-0 min-w-0 flex-col lg:border-r lg:border-white/10">
+                <div id="tags-summary" class="border-b border-white/10 px-3 py-2 text-xs"></div>
+                <div id="tags-grid" class="flex min-h-0 flex-1 flex-col" style="--tag-width: 126px">
+                    <div class="grid grid-cols-[var(--tag-width)_minmax(6rem,16rem)_3rem_minmax(0,1fr)] items-center border-b border-white/10 bg-white/5 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wide text-slate-400" role="row">
+                        <div class="pl-5" role="columnheader">{% translate "Tag" %}</div>
+                        <div id="tags-name-header" role="columnheader">{% translate "Keyword" %}</div>
+                        <div role="columnheader">{% translate "VR" %}</div>
+                        <div role="columnheader">{% translate "Value" %}</div>
+                    </div>
+                    <div id="tags-viewport" role="treegrid" aria-label="{% translate 'DICOM tags' %}" tabindex="0" class="relative min-h-0 flex-1 overflow-auto outline-none">
+                        <div id="tags-spacer" class="relative"></div>
+                        <p id="tags-message" class="hidden p-6 text-sm text-slate-400"></p>
+                    </div>
+                </div>
+            </section>
+
+            <aside id="tags-details" aria-label="{% translate 'Tag details' %}" class="max-h-56 min-h-0 overflow-y-auto border-t border-white/10 p-4 text-sm lg:max-h-none lg:border-t-0"></aside>
+        </div>
+    </div>
+</main>
+
+{{ explorer|json_script:"tags-explorer-config" }}
+<script src="{% static 'albums/series_tags.js' %}" defer></script>
+{% endblock %}

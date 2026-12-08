@@ -1,0 +1,105 @@
+{% load i18n external_viewer buttons icons markup %}
+{% external_viewer_enabled as show_external_viewer %}
+{# One page of the patient rows of the patient view (FEAT-07), in the table of patient_rows.html or appended to it by the infinite scroll. #}
+{# A patient ID is any text: the IDs of a row are made of its page and its rank. #}
+{% translate 'Studies of the patient' as studies_label %}
+{% translate 'Select the studies of the patient' as select_label %}
+{% translate 'Loading studies…' as loading_studies %}
+{% dedent %}
+{% for patient in content %}
+<tr class="group cursor-pointer transition hover:bg-white/5 aria-expanded:bg-white/5"
+    aria-expanded="false"
+    aria-controls="patient-studies-{{ page }}-{{ forloop.counter }}"
+    onclick="toggleStudy(this)">
+    <td class="px-4 py-4 text-slate-300">
+        {# Its listed studies and their series (PatientRow.selection_json): the patient is selected without loading their rows. Past #}
+        {# the budget of the page (PATIENT_PAGE_INLINE_SERIES), the URL that returns them instead, fetched when they are needed. #}
+        <label onclick="event.stopPropagation();"><input type="checkbox"
+                      autocomplete="off"
+                      aria-label="{{ select_label }}"
+                      data-patient-row
+                      data-patient-id="{{ patient.patient_id }}"
+                      {% if patient.studies is None %}data-patient-selection-url="{{ patient_selection_url }}patient={{ patient.patient_id|urlencode:'' }}"{% else %}data-patient-studies="{{ patient.selection_json }}"{% endif %}></label>
+    </td>
+    <td class="px-4 py-4">
+        {% if patient.patient_id %}
+        <span class="whitespace-nowrap"><span class="inline-block max-w-32 truncate align-bottom font-medium text-white transition group-hover:text-sky-300 sm:max-w-48" title="{{ patient.patient_id }}">{{ patient.patient_id }}</span> {% copy_button patient.patient_id %}</span>
+        {% else %}
+        <span class="font-medium italic text-slate-300 transition group-hover:text-sky-300">{% translate "No patient ID" %}</span>
+        {% endif %}
+        {# Phones: the columns hidden below sm, stacked under the patient ID. #}
+        <div class="mt-1 space-y-0.5 text-xs text-slate-400 sm:hidden">
+            <p class="whitespace-nowrap text-sm text-slate-300">{% with name=patient.names.0 %}{% if name %}<span class="inline-block max-w-32 truncate align-bottom" title="{{ name }}">{{ name }}</span>{% if patient.names|length > 1 %} +{{ patient.names|length|add:"-1" }}{% endif %}{% else %}—{% endif %}{% endwith %}</p>
+            <p>
+                {% blocktranslate count count=patient.study_count %}{{ count }} study{% plural %}{{ count }} studies{% endblocktranslate %} ·
+                {% blocktranslate count count=patient.series_count %}{{ count }} series{% plural %}{{ count }} series{% endblocktranslate %} ·
+                {{ patient.modalities|join:", "|default:"—" }}
+            </p>
+            <p>{{ patient.first_date|date:"j F Y"|default:"—" }}{% if patient.last_date != patient.first_date %} → {{ patient.last_date|date:"j F Y" }}{% endif %}</p>
+        </div>
+    </td>
+    <td class="study-cell">
+        {% with name=patient.names.0 %}
+        {% if name %}
+        <span class="whitespace-nowrap"><span class="inline-block max-w-48 truncate align-bottom" title="{{ name }}">{{ name }}</span> {% copy_button name %}
+        {# One patient ID, several names in its studies: shown rather than one hiding the others. #}
+        {% if patient.names|length > 1 %}<span class="ml-1 rounded-full bg-amber-500/15 px-1.5 py-0.5 text-xs font-semibold text-amber-200" title="{% blocktranslate with names=patient.names|join:', ' %}Names of this patient ID in its studies: {{ names }}{% endblocktranslate %}">+{{ patient.names|length|add:"-1" }}</span>{% endif %}</span>
+        {% else %}—{% endif %}
+        {% endwith %}
+    </td>
+    <td class="study-cell">{{ patient.study_count }}</td>
+    <td class="study-cell">{{ patient.series_count }}</td>
+    <td class="study-cell">{{ patient.first_date|date:"j F Y"|default:"—" }}</td>
+    <td class="study-cell">{{ patient.last_date|date:"j F Y"|default:"—" }}</td>
+    <td class="study-cell">{{ patient.modalities|join:", "|default:"—" }}</td>
+    <td class="px-2 py-2 text-slate-400">
+        <div class="flex items-center justify-end gap-0.5">
+        {# The listed studies of the patient together in the viewer, the latest first, without expanding the row. The studies without #}
+        {# a patient ID are not one patient: no link. The click stops here: the row would expand. #}
+        {% if show_external_viewer and patient.patient_id %}
+        {% if patient.study_count > viewer_max_studies %}
+        {% blocktranslate count count=viewer_max_studies asvar viewer_label %}Open the latest study of the patient in the viewer{% plural %}Open the {{ count }} latest studies of the patient in the viewer{% endblocktranslate %}
+        {% else %}
+        {% blocktranslate count count=patient.study_count asvar viewer_label %}Open the study of the patient in the viewer{% plural %}Open the {{ count }} studies of the patient in the viewer{% endblocktranslate %}
+        {% endif %}
+        <a href="{{ patient_viewer_url }}patient={{ patient.patient_id|urlencode:'' }}" target="_blank" rel="noopener"
+           onclick="event.stopPropagation()"
+           title="{{ viewer_label }}" aria-label="{{ viewer_label }}"
+           class="patient-viewer row-icon-button hover:text-sky-300">
+            {% icon "eye" "h-4 w-4" %}
+        </a>
+        {% endif %}
+        {# The keyboard way to expand the patient: the row itself is not focusable. #}
+        <button type="button"
+                class="study-toggle row-icon-button hover:text-white"
+                aria-expanded="false"
+                aria-controls="patient-studies-{{ page }}-{{ forloop.counter }}"
+                aria-label="{{ studies_label }}"
+                onclick="event.stopPropagation(); toggleStudy(this.closest('tr'))">
+            {% icon "chevron-down" "h-4 w-4 transition-transform group-aria-expanded:rotate-180" %}
+        </button>
+        </div>
+    </td>
+</tr>
+{# Accordion of the patient: its studies are fetched the first time it is expanded, with the filters of the page. Its own event: #}
+{# the "expand" of a study inside bubbles up to it. #}
+<tr id="patient-studies-{{ page }}-{{ forloop.counter }}" class="hidden">
+    <td colspan="9" class="bg-black/20 px-2 py-3 sm:px-4">
+        <div hx-get="{{ patient_studies_url }}patient={{ patient.patient_id|urlencode:'' }}" hx-trigger="expandPatient" hx-swap="innerHTML" class="patient-studies">
+            {{ loading_studies }}
+        </div>
+    </td>
+</tr>
+{% endfor %}
+{% enddedent %}
+{% if next_page_url %}
+{# Infinite scroll: replaced by the next page (and its own last row) when it scrolls into view, or on click after a failed load. #}
+<tr hx-get="{{ next_page_url }}"
+    hx-trigger="intersect once, click"
+    hx-swap="outerHTML"
+    hx-on::after-request="if (!event.detail.successful) { this.querySelector('td').textContent = this.dataset.errorText; }"
+    data-error-text="{% translate 'Unable to load more patients. Click to retry.' %}"
+    class="cursor-pointer">
+    <td colspan="9" class="px-4 py-4 text-center text-sm text-slate-400">{% translate "Loading more patients…" %}</td>
+</tr>
+{% endif %}

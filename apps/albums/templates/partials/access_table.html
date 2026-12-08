@@ -1,0 +1,144 @@
+{% load i18n %}
+{% comment %}
+  The access table of a settings page (forms/access.py), inside the page's form and saved with the details.
+  The members chips field is the stewards' picker (partials/tomselect_users.html, included by the page): a chip added adds a row,
+  the trash of a row removes its chip. Expects `access`, `rows` and `permission_labels` (empty for a project).
+{% endcomment %}
+<div class="space-y-4">
+  {% for error in access.non_field_errors %}
+    <p class="text-sm text-red-400">{{ error }}</p>
+  {% endfor %}
+  {% for field in access %}
+    {% for error in field.errors %}
+      <p class="text-sm text-red-400">{{ error }}</p>
+    {% endfor %}
+  {% endfor %}
+
+  <div class="space-y-2">
+    <label for="{{ access.members.id_for_label }}" class="block text-sm font-medium text-slate-200">{{ access.members.label }}</label>
+    {{ access.members }}
+    {% if access.joins_parent_albums %}
+      {# A project administrator on a sub-album (forms/access.py): the members of the project are offered, and join the parent albums. #}
+      <p id="joins-parent-albums" class="text-xs text-slate-500">
+        {% blocktranslate trimmed with albums=access.parent_album_names|join:" › " %}
+          A member of the project added here also becomes a member of the parent albums ({{ albums }}) they are not a member of yet, without any permission.
+        {% endblocktranslate %}
+      </p>
+    {% endif %}
+  </div>
+
+  <div class="relative overflow-x-auto rounded-lg border border-white/10">
+    <table class="min-w-full divide-y divide-white/10 text-left text-sm">
+      <thead class="bg-white/5 text-xs uppercase text-slate-400">
+        <tr>
+          <th scope="col" class="px-4 py-3 font-semibold">{% translate "First and last name" %}</th>
+          <th scope="col" class="px-3 py-3 text-center font-semibold">{% translate "Steward" %}</th>
+          {% for label in permission_labels %}
+            <th scope="col" class="px-3 py-3 text-center font-semibold">{{ label }}</th>
+          {% endfor %}
+          <th scope="col" class="px-3 py-3"><span class="sr-only">{% translate "Revoke" %}</span></th>
+        </tr>
+      </thead>
+      <tbody id="access-rows" class="divide-y divide-white/10">
+        {% for row in rows %}
+          {% include "partials/access_row.html" %}
+        {% endfor %}
+        <tr id="access-empty" {% if rows %}hidden{% endif %}>
+          <td colspan="99" class="px-4 py-8 text-center text-sm text-slate-500">{% translate "No one has access yet. Add a user above." %}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <template id="access-row-template">
+    {% include "partials/access_row.html" with row=access.new_row %}
+  </template>
+</div>
+
+<script>
+  (function () {
+    const select = document.getElementById('{{ access.members.id_for_label }}');
+    const rows = document.getElementById('access-rows');
+    const empty = document.getElementById('access-empty');
+    const template = document.getElementById('access-row-template');
+    const byId = (id) => `[data-user-id="${CSS.escape(id)}"]`;
+
+    function refreshEmpty() {
+      empty.hidden = rows.querySelector('tr[data-user-id], tr[data-group-row]') !== null;
+    }
+
+    // The chips are the people who have access: a chip added adds a row, a chip removed removes it.
+    // Tom Select fires "change" on the select.
+    function sync() {
+      const chosen = new Set(Array.from(select.selectedOptions, (option) => option.value));
+      rows.querySelectorAll('tr[data-user-id]').forEach((row) => { if (!chosen.has(row.dataset.userId)) row.remove(); });
+      chosen.forEach((id) => {
+        if (rows.querySelector(`tr${byId(id)}`)) return;
+        const fragment = template.content.cloneNode(true);
+        const row = fragment.querySelector('tr');
+        row.dataset.userId = id;
+        row.querySelectorAll('[value="__ID__"]').forEach((input) => { input.value = id; });
+        row.querySelector('[data-remove-user]').dataset.removeUser = id;
+        row.querySelector('[data-label]').textContent = select.querySelector(`option[value="${CSS.escape(id)}"]`).textContent;
+        rows.insertBefore(fragment, empty);
+      });
+      refreshEmpty();
+    }
+
+    // A steward has every permission: their boxes are shown checked and locked, and get their own value back otherwise.
+    function applySteward(row) {
+      const steward = row.querySelector('input[name="stewards"]');
+      row.querySelectorAll('input[data-perm]').forEach((input) => {
+        input.checked = steward.checked || input.dataset.wasChecked === '1';
+        input.disabled = steward.checked || input.dataset.grantable !== '1';
+        if (steward.checked && input.dataset.impliedBy) input.title = '';
+      });
+      if (!steward.checked) applyImplied(row);
+    }
+
+    // An implied permission (Metadata access) is checked and locked while the one implying it (Download) is checked, and gets
+    // its own value back when it is unchecked. A locked box is not submitted: the server grants it with the other one.
+    function applyImplied(row) {
+      const steward = row.querySelector('input[name="stewards"]');
+      if (steward && steward.checked) return;
+      row.querySelectorAll('input[data-implied-by]').forEach((input) => {
+        const by = row.querySelector(`input[name="${CSS.escape(input.dataset.impliedBy)}"]`);
+        const implied = by !== null && by.checked;
+        if (implied && input.dataset.ownChecked === undefined) input.dataset.ownChecked = input.checked ? '1' : '';
+        if (implied) {
+          input.checked = true;
+          input.disabled = true;
+          input.title = input.dataset.impliedTitle;
+        } else if (input.dataset.ownChecked !== undefined) {
+          input.checked = input.dataset.ownChecked === '1';
+          input.disabled = input.dataset.grantable !== '1';
+          input.title = input.dataset.grantable === '1' ? '' : input.dataset.notGrantableTitle;
+          delete input.dataset.ownChecked;
+        }
+      });
+    }
+
+    select.addEventListener('change', sync);
+    rows.addEventListener('change', (event) => {
+      if (event.target.name === 'stewards') applySteward(event.target.closest('tr'));
+      else if (event.target.matches('input[data-perm]')) applyImplied(event.target.closest('tr'));
+    });
+    rows.addEventListener('click', (event) => {
+      const removeUser = event.target.closest('[data-remove-user]');
+      if (removeUser) {
+        const id = removeUser.dataset.removeUser;
+        if (select.tomselect) {
+          select.tomselect.removeItem(id);
+        } else {
+          select.querySelector(`option[value="${CSS.escape(id)}"]`).selected = false;
+          sync();
+        }
+      }
+      const removeRow = event.target.closest('[data-remove-row]');
+      if (removeRow) {
+        removeRow.closest('tr').remove();
+        refreshEmpty();
+      }
+    });
+  })();
+</script>

@@ -1,0 +1,22 @@
+{% load i18n %}
+{% comment %}
+The URL of the API the tokens of the page open, to be copied into a client (copy_field.js, loaded by base.html), and how to use it.
+Expects field_id, label and url; docs_url and docs_label (optional) link the reference of the API.
+{% endcomment %}
+<section id="{{ field_id }}-card" aria-label="{{ label }}" class="mb-6 rounded-xl border border-white/10 bg-slate-900/50 p-5">
+    {% include 'partials/token_copy_field.html' with value=url %}
+    <div class="mt-3 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-slate-500">
+        <p>
+            {% translate "Send the token with every request:" %}
+            <code class="rounded bg-slate-800 px-1 text-slate-300">Authorization: Bearer &lt;token&gt;</code>
+        </p>
+        {% if docs_url %}
+        <a href="{{ docs_url }}" class="inline-flex items-center gap-1 font-semibold text-sky-400 transition hover:text-sky-300">
+            {{ docs_label }}
+            <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3"/>
+            </svg>
+        </a>
+        {% endif %}
+    </div>
+</section>

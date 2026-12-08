@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{# Laid out like the DICOMweb tokens of an album (tokens.html): header, switch and button, the URL of the API, the sortable rows. #}
+{% block content %}
+  <div class="flex justify-between items-center gap-6 mb-6">
+    <div>
+      <h1 class="regular-title">{% translate "Personal API Tokens" %}</h1>
+      <p class="mt-1 text-sm text-slate-400">{% blocktranslate trimmed %}Tokens let your scripts call the <a href="{{ api_docs_url }}" class="text-sky-400 hover:underline">Isengard REST API</a> on your behalf, with your own rights: they reach the projects and albums you can see, and can do there what you can do.{% endblocktranslate %}</p>
+    </div>
+
+      <label class="shrink-0 whitespace-nowrap"> {% translate "Show invalid tokens" %}
+        <input type="checkbox"
+          id="inactive-switch"
+          hx-get="{% url 'profile_tokens' %}"
+          hx-target="#token-rows-container"
+          hx-swap="innerHTML"
+          hx-vals='js:{"show_inactive": document.getElementById("inactive-switch").checked}'
+          hx-include="#token-sort"
+          {% if show_inactive %}checked{% endif %}>
+      </label>
+
+    <a href="{% url 'create_profile_token' %}" class="btn-primary shrink-0 whitespace-nowrap">
+      + {% translate "New Token" %}
+    </a>
+
+  </div>
+
+  {% translate "REST API URL" as api_url_label %}
+  {% translate "API reference" as api_docs_label %}
+  {% include 'partials/api_endpoint_card.html' with field_id='restApiUrl' label=api_url_label url=api_url docs_url=api_docs_url docs_label=api_docs_label %}
+
+        <div id="token-rows-container">
+            {% include "partials/user_token_rows.html" %}
+        </div>
+{% endblock %}

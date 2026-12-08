@@ -1,0 +1,111 @@
+{% load i18n buttons categories icons markup markdown %}
+{# One page of the rows of the album tree of the project page, in the table of albums.html or appended to it by the infinite scroll. #}
+{% translate "Delete this album and all its sub-albums? This cannot be undone." as delete_album_confirm %}
+{% translate 'Show or hide the sub-albums' as toggle_label %}
+{% translate 'Edit' as edit_title %}
+{% translate 'You need the Manage settings or Manage members permission on this album' as edit_locked %}
+{% translate 'Edit album' as edit_label %}
+{% translate 'Delete' as delete_title %}
+{% translate 'Only album or project stewards can delete this album' as delete_locked %}
+{% translate 'Delete album' as delete_label %}
+{% dedent %}
+{% for album in albums %}
+  {# data-album and data-parent let the inline script of albums.html fold a branch, across the pages of the infinite scroll; it also opens data-href on a click of the row outside of its controls. #}
+  <tbody class="divide-y divide-white/10" data-level="{{ album.level }}" data-album="{{ album.album_id }}"{% if album.tree_parent %} data-parent="{{ album.tree_parent }}"{% endif %}>
+    <tr id="album-row-{{ album.album_id }}" class="cursor-pointer transition {% if not album.search_match %}opacity-50 {% endif %}{% if album.level > 0 %}bg-sky-950/20 hover:bg-sky-900/25{% else %}hover:bg-white/5{% endif %}" data-href="{% url 'album_studies' album_id=album.album_id %}">
+      <td class="px-4 py-4 {% if album.level == 0 %}pl-4{% elif album.level == 1 %}pl-8{% elif album.level == 2 %}pl-12{% elif album.level == 3 %}pl-16{% else %}pl-20{% endif %}">
+        <div{% if album.level > 0 %} class="border-l-2 border-sky-400/45 pl-4"{% endif %}>
+          <div class="flex items-center gap-2">
+            {% if album.level > 0 %}
+              <span class="text-sky-400/70" aria-hidden="true">&#8627;</span>
+              {# <span class="rounded bg-sky-500/15 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-sky-300">Sub-album</span> #}
+            {% endif %}
+            {% if album.has_sub_albums %}
+              <button type="button"
+                      class="album-toggle group inline-flex shrink-0 items-center justify-center rounded-md p-0.5 text-slate-400 transition hover:bg-white/10 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
+                      aria-expanded="true"
+                      aria-label="{{ toggle_label }}"
+                      title="{{ toggle_label }}"
+                      onclick="event.stopPropagation(); toggleAlbumBranch(this)">
+                {% icon "chevron-down" "h-4 w-4 -rotate-90 transition-transform group-aria-expanded:rotate-0" %}
+              </button>
+            {% else %}
+              {# Keeps the name of a leaf aligned with those of its sibling branches. #}
+              <span class="w-5 shrink-0" aria-hidden="true"></span>
+            {% endif %}
+            {% category_icon album "h-4 w-4 text-sky-300" %}
+            <a href="{% url 'album_studies' album_id=album.album_id %}" class="font-medium transition {% if album.level > 0 %}text-sky-100 hover:text-sky-200{% else %}text-white hover:text-sky-300{% endif %}">
+              {{ album.name }}
+            </a>
+            {% copy_button album.name %}
+            {% favorite_button album album.is_favorite compact=True %}
+            {% if album.is_frozen %}{% include "partials/frozen_badge.html" %}{% endif %}
+          </div>
+          {% if album.description %}
+            {# The Markdown as plain text, two lines at most: the row opens the album, where it is shown whole (FEAT-06). #}
+            <div class="mt-1 max-w-xl text-sm {% if album.level > 0 %}text-slate-300{% else %}text-slate-400{% endif %}"><span class="line-clamp-2" title="{{ album.description|markdown_text }}">{{ album.description|markdown_text }}</span> {% copy_button album.description %}</div>
+          {% else %}
+            <div class="mt-1 text-sm italic text-slate-500">{% translate "No description" %}</div>
+          {% endif %}
+          {% with keywords=album.keywords.all %}{% if keywords %}
+            <div class="mt-1.5 flex flex-wrap gap-1">{% for keyword in keywords %}<span class="rounded-full bg-sky-500/15 px-2 py-0.5 text-[11px] text-sky-200">{{ keyword.name }}</span>{% endfor %}</div>
+          {% endif %}{% endwith %}
+        </div>
+      </td>
+      <td class="px-4 py-4">{% include "partials/curation_swatch.html" %}</td>
+      <td class="px-4 py-4 text-slate-300">
+        {% if album.category %}
+          {{ album.get_category_display }}
+        {% else %}
+          <span class="text-slate-500">{% translate "Uncategorized" %}</span>
+        {% endif %}
+      </td>
+      <td class="px-4 py-4 text-slate-300">{{ album.study_count }}</td>
+      <td class="px-4 py-4 text-slate-300">{{ album.series_count }}</td>
+      <td class="px-4 py-4 text-slate-300">{{ album.modalities_display }}</td>
+      <td class="px-4 py-4 text-slate-300">{{ album.child_album_count }}</td>
+      <td class="px-4 py-4 text-slate-300">{{ album.last_update|date:"j F Y H:i" }}</td>
+      <td class="px-4 py-4 text-slate-300">
+        {% for steward in album.stewards.all %}
+          <div{% if not forloop.first %} class="mt-1"{% endif %}>
+            <span class="text-white">{{ steward.get_full_name|default:steward.get_username }}</span>
+            {% if steward.email %}<span class="text-slate-400">&lt;{{ steward.email }}&gt;</span>{% endif %}
+          </div>
+        {% empty %}
+          <span class="text-slate-500">—</span>
+        {% endfor %}
+      </td>
+      <td class="px-4 py-4">
+        <div class="flex items-center gap-1">
+          {# The settings page: to whoever manages the settings or the members of the album. #}
+          <a {% if album.user_can_open_settings %}href="{% url 'edit_album' album.album_id %}" title="{{ edit_title }}"{% else %}role="link" aria-disabled="true" tabindex="-1" title="{{ edit_locked }}"{% endif %}
+             aria-label="{{ edit_label }}"
+             class="row-action text-sky-300 hover:text-sky-200 {% if not album.user_can_open_settings %}btn-locked{% endif %}">
+            {% icon "pencil" "h-5 w-5" %}
+          </a>
+
+          {# Submits the page's single form (#post-form, base.html) to its own formaction: the rows hold no CSRF token. #}
+          <button type="submit" {% if album.user_can_edit %}form="post-form" formaction="{% url 'delete_album' album.album_id %}" data-confirm="{{ delete_album_confirm }}" title="{{ delete_title }}"{% else %}disabled aria-disabled="true" tabindex="-1" title="{{ delete_locked }}"{% endif %}
+                  aria-label="{{ delete_label }}"
+                  class="row-action text-red-400 hover:text-red-300 {% if not album.user_can_edit %}btn-locked{% endif %}">
+            {% icon "trash" "h-5 w-5" %}
+          </button>
+        </div>
+      </td>
+    </tr>
+  </tbody>
+{% endfor %}
+{% enddedent %}
+{% if next_page_url %}
+{# Infinite scroll: replaced by the next page (and its own last row) when it scrolls into view, or on click after a failed load. #}
+<tbody hx-get="{{ next_page_url }}"
+       hx-trigger="intersect once, click"
+       hx-swap="outerHTML"
+       hx-on::after-request="if (!event.detail.successful) { this.querySelector('td').textContent = this.dataset.errorText; }"
+       data-error-text="{% translate 'Unable to load more albums. Click to retry.' %}"
+       class="cursor-pointer">
+  <tr>
+    <td colspan="10" class="px-4 py-4 text-center text-sm text-slate-400">{% translate "Loading more albums…" %}</td>
+  </tr>
+</tbody>
+{% endif %}

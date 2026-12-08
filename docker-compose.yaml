@@ -1,0 +1,94 @@
+# A trial of Isengard on one machine: the published image (ghcr.io/paradim-platform/isengard:latest), its migration, Orthanc,
+# PostgreSQL and the OxideViewer DICOM viewer. `docker compose up -d`, then http://localhost:8080/ (the viewer answers on
+# http://localhost:8081/, launched from Isengard). Local defaults, not a production setup: see
+# https://paradim-platform.github.io/isengard/deployment/.
+services:
+  isengard:
+    image: ghcr.io/paradim-platform/isengard:latest
+    # latest moves with every release: pulled again at each `docker compose up`.
+    pull_policy: always
+    ports:
+      - "8080:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+      orthanc:
+        condition: service_started
+      migrate:
+        condition: service_completed_successfully
+    environment: &isengard-environment
+      DJANGO_SETTINGS_MODULE: config.settings.prod
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-change_this}
+      ALLOWED_HOSTS: localhost,127.0.0.1
+      # Local accounts, made by an administrator (`docker compose exec isengard python manage.py createsuperuser`). For an
+      # OpenID Connect provider or an LDAP directory, see the sign-in section of the deployment documentation.
+      LOCAL_LOGIN: ${LOCAL_LOGIN:-true}
+      DATABASE_HOST: db
+      DATABASE_PORT: "5432"
+      DATABASE_NAME: ${POSTGRES_DB:-isengard}
+      DATABASE_USERNAME: ${POSTGRES_USER:-isengard}
+      DATABASE_PASSWORD: ${POSTGRES_PASSWORD:-isengard}
+      ORTHANC_URL: http://orthanc:8042
+      ORTHANC_USERNAME: ${ORTHANC_USERNAME:-orthanc}
+      ORTHANC_PASSWORD: ${ORTHANC_PASSWORD:-orthanc}
+      ORTHANC_NGINX_FRAMES: "true"
+      # The external viewer: Isengard as the browser reaches it (the issuer the viewer trusts), and where it redirects to
+      # open an album or a study. The viewer's origin is the only one allowed by CORS.
+      ISENGARD_PUBLIC_URL: http://localhost:8080
+      EXTERNAL_VIEWER_URL: http://localhost:8081/
+
+  # The image doesn't migrate at start: run once, with the same image, before isengard starts.
+  migrate:
+    image: ghcr.io/paradim-platform/isengard:latest
+    pull_policy: always
+    entrypoint: ["python", "manage.py", "migrate", "--noinput"]
+    depends_on:
+      db:
+        condition: service_healthy
+    environment: *isengard-environment
+
+  # OxideViewer, the DICOM viewer Isengard launches: it reads the album or the study through Isengard's DICOMweb, with a
+  # short-lived token, never from Orthanc.
+  oxideviewer:
+    image: ghcr.io/alambec/oxideviewer:latest
+    pull_policy: always
+    ports:
+      - "8081:8080"
+    environment:
+      # The portals allowed to launch it (exact origin): this Isengard.
+      OXIDEVIEWER_TRUSTED_ISSUERS: http://localhost:8080
+
+  orthanc:
+    image: orthancteam/orthanc:26.4.2
+    # On this machine only: DICOM data should come in through Isengard, which checks every access.
+    ports:
+      - "127.0.0.1:4242:4242"
+      - "127.0.0.1:8042:8042"
+    environment:
+      VERBOSE_ENABLED: "true"
+      ORTHANC__REGISTERED_USERS: |
+        {
+          "${ORTHANC_USERNAME:-orthanc}": "${ORTHANC_PASSWORD:-orthanc}"
+        }
+      ORTHANC_JSON: |
+        {
+          "Plugins": [
+            "/usr/share/orthanc/plugins"
+          ],
+          "DicomWeb": {
+            "Enable": true,
+            "Root": "/dicom-web/"
+          }
+        }
+
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-isengard}
+      POSTGRES_USER: ${POSTGRES_USER:-isengard}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-isengard}
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB" ]
+      interval: 5s
+      timeout: 3s
+      retries: 10

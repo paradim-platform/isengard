@@ -1,0 +1,76 @@
+# The technical documentation of Isengard, published on GitHub Pages by .github/workflows/docs.yml.
+# Local preview: pip install -r documentation/requirements.txt && mkdocs serve
+site_name: Isengard
+site_description: Organize, share and protect medical imaging (DICOM) collections on top of Orthanc.
+site_url: https://paradim-platform.github.io/isengard/
+repo_url: https://github.com/paradim-platform/isengard
+repo_name: paradim-platform/isengard
+edit_uri: ''
+docs_dir: documentation
+# The build's own requirements, not a page.
+exclude_docs: requirements.txt
+strict: true
+# A link to a missing page or section fails the build (--strict turns warnings into errors).
+validation:
+  links:
+    anchors: warn
+
+theme:
+  name: material
+  icon:
+    logo: material/shield-half-full
+    repo: fontawesome/brands/github
+  palette:
+    - media: '(prefers-color-scheme: light)'
+      scheme: default
+      primary: indigo
+      toggle:
+        icon: material/weather-night
+        name: Dark theme
+    - media: '(prefers-color-scheme: dark)'
+      scheme: slate
+      primary: indigo
+      toggle:
+        icon: material/weather-sunny
+        name: Light theme
+  features:
+    - navigation.sections
+    - navigation.top
+    - navigation.tracking
+    - toc.follow
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+    - content.tabs.link
+
+markdown_extensions:
+  - abbr
+  - admonition
+  - attr_list
+  - def_list
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.highlight
+  - pymdownx.inlinehilite
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.tabbed:
+      alternate_style: true
+
+plugins:
+  - search
+
+nav:
+  - Overview: index.md
+  - Concepts and access model: concepts.md
+  - DICOMweb API: dicomweb-api.md
+  - REST API and pysengard: rest-api.md
+  - Architecture and internals: architecture.md
+  - Deployment and configuration: deployment.md
+  - Development: development.md

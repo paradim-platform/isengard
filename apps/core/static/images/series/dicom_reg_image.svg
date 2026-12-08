@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="halo" cx="256" cy="214" r="240" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#0ea5e9" stop-opacity="0.24"/>
+      <stop offset="0.6" stop-color="#0ea5e9" stop-opacity="0.05"/>
+      <stop offset="1" stop-color="#0ea5e9" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="brain" cx="0.45" cy="0.4" r="0.7">
+      <stop offset="0" stop-color="#94a3b8"/>
+      <stop offset="1" stop-color="#475569"/>
+    </radialGradient>
+    <clipPath id="screen"><rect x="80" y="58" width="284" height="300" rx="14"/></clipPath>
+  </defs>
+  <circle cx="256" cy="214" r="240" fill="url(#halo)"/>
+
+  <!-- the fixed image: the slice the other one is registered on -->
+  <rect x="80" y="58" width="284" height="300" rx="14" fill="#020617" stroke="#7dd3fc" stroke-opacity="0.6" stroke-width="3"/>
+  <g clip-path="url(#screen)">
+    <ellipse cx="222" cy="208" rx="96" ry="118" fill="#e2e8f0" fill-opacity="0.85"/>
+    <ellipse cx="222" cy="208" rx="84" ry="106" fill="url(#brain)"/>
+    <path d="M204 168 C192 186 192 214 206 234 L214 230 C206 212 206 190 214 172 Z" fill="#0f172a" fill-opacity="0.85"/>
+    <path d="M240 168 C252 186 252 214 238 234 L230 230 C238 212 238 190 230 172 Z" fill="#0f172a" fill-opacity="0.85"/>
+    <path d="M222 100 L222 316" stroke="#334155" stroke-width="3"/>
+    <!-- the deformation field, bent where the images differ -->
+    <path d="M96 58 C91.8 150 91.8 266 96 358 M120 58 C113.3 150 113.3 266 120 358 M144 58 C135.3 150 135.3 266 144 358 M168 58 C159.2 150 159.2 266 168 358 M192 58 C185.8 150 185.8 266 192 358 M216 58 C214.6 150 214.6 266 216 358 M240 58 C244 150 244 266 240 358 M264 58 C271.8 150 271.8 266 264 358 M288 58 C297 150 297 266 288 358 M312 58 C319.9 150 319.9 266 312 358 M336 58 C341.5 150 341.5 266 336 358 M80 70 C150 67.3 294 67.3 364 70 M80 94 C150 89.2 294 89.2 364 94 M80 118 C150 111.1 294 111.1 364 118 M80 142 C150 134.1 294 134.1 364 142 M80 166 C150 159.2 294 159.2 364 166 M80 190 C150 186.5 294 186.5 364 190 M80 214 C150 215.2 294 215.2 364 214 M80 238 C150 243.4 294 243.4 364 238 M80 262 C150 269.7 294 269.7 364 262 M80 286 C150 293.6 294 293.6 364 286 M80 310 C150 315.9 294 315.9 364 310 M80 334 C150 337.7 294 337.7 364 334" fill="none" stroke="#7dd3fc" stroke-opacity="0.22" stroke-width="1.5"/>
+    <!-- the moving image, before its transform: another acquisition, shifted and turned -->
+    <g transform="rotate(-12 248 188)">
+      <ellipse cx="248" cy="188" rx="96" ry="118" fill="#f59e0b" fill-opacity="0.12" stroke="#fbbf24" stroke-width="3" stroke-dasharray="10 7"/>
+      <ellipse cx="270" cy="180" rx="14" ry="20" fill="#fbbf24" fill-opacity="0.35"/>
+    </g>
+  </g>
+  <!-- the transform, moving onto fixed -->
+  <g fill="none" stroke="#7dd3fc" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M292 138 C272 178 262 198 234 210"/>
+    <path d="M234 210 L254 210 M234 210 L244 192"/>
+  </g>
+  <text x="96" y="84" font-family="Avenir Next, Helvetica Neue, Arial" font-weight="600" font-size="15" letter-spacing="1" fill="#94a3b8">CT ← PET</text>
+
+  <!-- the matrix of the rigid part: rotation, translation (amber), the homogeneous row -->
+  <rect x="380" y="124" width="104" height="168" rx="12" fill="#0f172a" stroke="#7dd3fc" stroke-opacity="0.5" stroke-width="2"/>
+  <text x="432" y="150" text-anchor="middle" font-family="Avenir Next, Helvetica Neue, Arial" font-weight="600" font-size="15" letter-spacing="1" fill="#94a3b8">4×4</text>
+  <path d="M392 160 L388 160 L388 270 L392 270 M476 160 L480 160 L480 270 L476 270" fill="none" stroke="#64748b" stroke-width="2.5"/>
+    <rect x="394" y="166" width="14" height="10" rx="5" fill="#7dd3fc" fill-opacity="0.75"/>
+    <rect x="414" y="166" width="14" height="10" rx="5" fill="#7dd3fc" fill-opacity="0.35"/>
+    <rect x="434" y="166" width="14" height="10" rx="5" fill="#7dd3fc" fill-opacity="0.35"/>
+    <rect x="460" y="166" width="14" height="10" rx="5" fill="#fbbf24" fill-opacity="1"/>
+    <rect x="394" y="192" width="14" height="10" rx="5" fill="#7dd3fc" fill-opacity="0.35"/>
+    <rect x="414" y="192" width="14" height="10" rx="5" fill="#7dd3fc" fill-opacity="0.75"/>
+    <rect x="434" y="192" width="14" height="10" rx="5" fill="#7dd3fc" fill-opacity="0.35"/>
+    <rect x="460" y="192" width="14" height="10" rx="5" fill="#fbbf24" fill-opacity="1"/>
+    <rect x="394" y="218" width="14" height="10" rx="5" fill="#7dd3fc" fill-opacity="0.35"/>
+    <rect x="414" y="218" width="14" height="10" rx="5" fill="#7dd3fc" fill-opacity="0.35"/>
+    <rect x="434" y="218" width="14" height="10" rx="5" fill="#7dd3fc" fill-opacity="0.75"/>
+    <rect x="460" y="218" width="14" height="10" rx="5" fill="#fbbf24" fill-opacity="1"/>
+    <rect x="394" y="244" width="14" height="10" rx="5" fill="#475569" fill-opacity="1"/>
+    <rect x="414" y="244" width="14" height="10" rx="5" fill="#475569" fill-opacity="1"/>
+    <rect x="434" y="244" width="14" height="10" rx="5" fill="#475569" fill-opacity="1"/>
+    <rect x="460" y="244" width="14" height="10" rx="5" fill="#475569" fill-opacity="1"/>
+
+  <rect x="184" y="420" width="144" height="54" rx="27" fill="#0ea5e9" fill-opacity="0.2" stroke="#7dd3fc" stroke-opacity="0.5" stroke-width="2"/>
+  <text x="256" y="458" text-anchor="middle" font-family="Avenir Next, Helvetica Neue, Arial" font-weight="700" font-size="32" letter-spacing="4" fill="#e0f2fe">REG</text>
+</svg>

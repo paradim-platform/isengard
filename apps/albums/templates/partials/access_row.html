@@ -1,0 +1,44 @@
+{% load i18n icons %}
+{# A row of the access table (partials/access_table.html): a user, or a group membership created before groups were set aside. #}
+<tr {% if row.is_group %}data-group-row{% else %}data-user-id="{{ row.id }}"{% endif %} class="transition hover:bg-white/5">
+  <td class="px-4 py-3 font-medium text-white">
+    <span data-label>{{ row.label }}</span>
+    {% if row.is_group %}
+      <span class="kind-badge ml-2">{% translate "Group" %}</span>
+      <input type="hidden" name="groups" value="{{ row.id }}">
+    {% endif %}
+  </td>
+  <td class="px-3 py-3 text-center">
+    {% if row.is_group %}
+      <span class="text-slate-500">—</span>
+    {% else %}
+      <input type="checkbox" name="stewards" value="{{ row.id }}" aria-label="{% translate 'Steward' %}"
+             {% if row.is_steward %}checked{% endif %}
+             {% if not access.can_set_stewards %}disabled title="{% translate 'Only album or project stewards can edit this album' %}"{% endif %}
+             class="h-4 w-4 rounded border-white/20 bg-slate-800 text-sky-500 focus:ring-sky-500 focus:ring-offset-0 disabled:opacity-50">
+    {% endif %}
+  </td>
+  {% for perm in row.perms %}
+    <td class="px-3 py-3 text-center">
+      {# An implied permission (Metadata access, by Download) is checked and locked while the one implying it is checked. #}
+      <input type="checkbox" name="{{ perm.name }}" value="{{ row.id }}" data-perm aria-label="{{ perm.label }}"
+             data-was-checked="{{ perm.checked|yesno:'1,' }}" data-grantable="{{ perm.grantable|yesno:'1,' }}"
+             {% if perm.implied_by %}data-implied-by="{{ perm.implied_by }}"{% blocktranslate asvar implied_title with permission=perm.implied_by_label %}Included in {{ permission }}{% endblocktranslate %} data-implied-title="{{ implied_title }}"{% if perm.implied %} data-own-checked="{{ perm.checked|yesno:'1,' }}"{% endif %}{% endif %}
+             {% if row.is_steward or perm.checked or perm.implied %}checked{% endif %}
+             {% if row.is_steward or not perm.grantable or perm.implied %}disabled{% endif %}
+             {% translate 'You can only grant permissions you hold yourself' as not_grantable_title %}
+             {% if not perm.grantable %}data-not-grantable-title="{{ not_grantable_title }}"{% endif %}
+             {% if perm.implied and not row.is_steward %}title="{{ implied_title }}"{% elif not perm.grantable %}title="{{ not_grantable_title }}"{% endif %}
+             class="h-4 w-4 rounded border-white/20 bg-slate-800 text-sky-500 focus:ring-sky-500 focus:ring-offset-0 disabled:opacity-50">
+    </td>
+  {% endfor %}
+  <td class="px-3 py-3 text-right">
+    {% translate "Revoke" as revoke_label %}
+    <button type="button" {% if row.is_group %}data-remove-row{% else %}data-remove-user="{{ row.id }}"{% endif %}
+            {% if row.is_steward and not access.can_set_stewards %}disabled title="{% translate 'Only album or project stewards can edit this album' %}"{% else %}title="{{ revoke_label }}"{% endif %}
+            aria-label="{{ revoke_label }}"
+            class="inline-flex cursor-pointer items-center justify-center rounded-md p-1.5 text-red-400 transition hover:bg-white/5 hover:text-red-300 disabled:cursor-not-allowed disabled:opacity-40">
+      {% icon "trash" "h-5 w-5" %}
+    </button>
+  </td>
+</tr>

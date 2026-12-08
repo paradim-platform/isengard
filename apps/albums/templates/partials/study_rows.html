@@ -1,0 +1,31 @@
+{% load i18n sorting %}
+{% if content %}
+<div class="overflow-hidden rounded-lg border border-white/10">
+    <div class="relative overflow-x-auto">
+        <table class="min-w-full divide-y divide-white/10 text-left text-sm">
+            {# The page is requested again and only #studies-list is swapped, like the filter form. #}
+            <thead class="bg-white/5 text-xs uppercase text-slate-400" hx-boost="true" hx-target="#studies-list" hx-select="#studies-list" hx-swap="outerHTML show:none">
+            <tr>
+                <th scope="col" class="px-4 py-3 font-semibold">
+                    {# Selects the listed studies: those loaded so far, the infinite scroll adds the others unselected. #}
+                    <input type="checkbox" id="select-all-studies" data-select-all autocomplete="off" aria-label="{% translate 'Select the listed studies' %}" title="{% translate 'Select the listed studies' %}">
+                </th>
+                {% sortable_th _("Patient ID") "patient_id" sort %}
+                {# Below sm, these columns fold into the patient cell (study_page_rows.html): the table fits a phone without scrolling sideways. #}
+                {% sortable_th _("Patient Name") "patient_name" sort "hidden sm:table-cell" %}
+                {% sortable_th _("Date") "date" sort "hidden sm:table-cell" %}
+                {% sortable_th _("Description") "description" sort "hidden sm:table-cell" %}
+                {% sortable_th _("Modalities") "modalities" sort "hidden sm:table-cell" %}
+                {% sortable_th _("Series") "series" sort "hidden sm:table-cell" %}
+                <th scope="col" class="px-4 py-3"><span class="sr-only">{% translate "Expand" %}</span></th>
+            </tr>
+            </thead>
+            <tbody class="divide-y divide-white/10">
+            {% include "partials/study_page_rows.html" %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% else %}
+{% include "partials/study_empty_state.html" %}
+{% endif %}

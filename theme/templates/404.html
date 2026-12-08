@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% comment %}
+  Rendered by apps.core.errors.page_not_found, which draws `lost` at random. The card follows the style of the maintenance page,
+  under isengard's header.
+{% endcomment %}
+
+{% block main %}
+<main class="mx-auto flex w-full max-w-app justify-center px-4 py-16 sm:px-6 sm:py-24 lg:px-8 2xl:px-12">
+    <div class="glass-panel w-full max-w-lg px-6 py-10 text-center">
+
+        <p class="mb-5 inline-flex items-center gap-2 rounded-full border border-sky-400/30 bg-sky-500/10 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-sky-300">
+            <span class="h-2 w-2 rounded-full bg-sky-500" aria-hidden="true"></span>
+            {% translate "Page not found" %}
+        </p>
+
+        <h1 class="mb-3 text-[1.75rem] font-bold leading-tight text-white">{{ lost.title }}</h1>
+
+        <p class="mx-auto mb-3 max-w-md leading-relaxed text-slate-300">{{ lost.body }}</p>
+
+        <p class="mx-auto mb-7 max-w-md text-sm leading-relaxed text-slate-400">{{ lost.hint }}</p>
+
+        <a href="{% url 'index' %}"
+           class="inline-block rounded-lg bg-sky-500 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-sky-400 focus-visible:bg-sky-400">
+            {{ lost.action }}
+        </a>
+
+    </div>
+</main>
+{% endblock %}
