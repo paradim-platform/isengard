@@ -220,7 +220,7 @@ it over TLS only (`ldaps://`, or `ldap://` with StartTLS) and makes an account a
 If you use Isengard in your work, please cite:
 
 > Lemaréchal, Y., Couture, G., Pelletier, F. et al. PARADIM: A Platform to Support Research at the Interface of Data Science
-> and Medical Imaging. *J Digit Imaging. Inform. med.* 39, 1783–1795 (2026). https://doi.org/10.1007/s10278-025-01554-y
+> and Medical Imaging. *J Digit Imaging. Inform. med.* 39, 1783–1795 (2025). https://doi.org/10.1007/s10278-025-01554-y
 
 ```bibtex
 @article{lemarechal2025paradim,
