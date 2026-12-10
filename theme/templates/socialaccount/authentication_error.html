@@ -1,0 +1,24 @@
+{% extends "socialaccount/base_entrance.html" %}
+{% comment %}
+allauth's page speaks of a "third-party account" ("réseau social" in French): the SSO here is the institution's, so it says sign-in.
+The link back to the login page doesn't loop: the SSO it started a moment ago keeps the page from starting it again (apps/core/login.py).
+{% endcomment %}
+{% load i18n %}
+{% load allauth %}
+{% block head_title %}
+    {% trans "Sign-in failed" %}
+{% endblock head_title %}
+{% block content %}
+    {% element h1 %}
+        {% trans "Sign-in failed" %}
+    {% endelement %}
+    {% element p %}
+        {% trans "The sign-in could not be completed. Try again; if the problem persists, contact your administrator." %}
+    {% endelement %}
+    {% url 'account_login' as login_url %}
+    <div class="mt-6">
+        {% element button href=login_url %}
+            {% trans "Back to sign-in" %}
+        {% endelement %}
+    </div>
+{% endblock content %}

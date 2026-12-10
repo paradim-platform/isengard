@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Isengard\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-27 02:18-0500\n"
+"POT-Creation-Date: 2026-12-10 08:45-0500\n"
 "PO-Revision-Date: 2026-10-28 16:00-0400\n"
 "Last-Translator: Yannick Lemaréchal\n"
 "Language-Team: German\n"
@@ -2838,6 +2838,19 @@ msgstr "Zum hellen Design wechseln"
 #: theme/templates/partials/theme_switcher.html:8
 msgid "Switch to dark theme"
 msgstr "Zum dunklen Design wechseln"
+
+#: theme/templates/socialaccount/authentication_error.html:9
+#: theme/templates/socialaccount/authentication_error.html:13
+msgid "Sign-in failed"
+msgstr "Anmeldung fehlgeschlagen"
+
+#: theme/templates/socialaccount/authentication_error.html:16
+msgid "The sign-in could not be completed. Try again; if the problem persists, contact your administrator."
+msgstr "Die Anmeldung konnte nicht abgeschlossen werden. Versuchen Sie es erneut; wenn das Problem weiterhin besteht, wenden Sie sich an Ihren Administrator."
+
+#: theme/templates/socialaccount/authentication_error.html:21
+msgid "Back to sign-in"
+msgstr "Zurück zur Anmeldung"
 
 #~ msgid "Raw"
 #~ msgstr "Roh"

@@ -44,6 +44,8 @@ MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     # Content-Security-Policy on the HTML pages (CSP_* below).
     'apps.core.csp.ContentSecurityPolicyMiddleware',
+    # Permissions-Policy (PERMISSIONS_POLICY below) and Cache-Control: no-store on the HTML pages.
+    'apps.core.page_headers.PageHeadersMiddleware',
     # /health// → /health/: nginx passes repeated slashes on, and no URL pattern matches them.
     'apps.core.slashes.MergeSlashesMiddleware',
     'whitenoise.middleware.WhiteNoiseMiddleware',
@@ -222,10 +224,20 @@ CSP_POLICY = (
     "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; "
     "img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'"
 )
-# Report-only: the browser logs the violations and blocks nothing. False once a week of staging and production shows none.
-CSP_REPORT_ONLY = True
+# Enforced: the browser blocks what the policy forbids. CSP_REPORT_ONLY=true is the way back without a new image, should a page
+# break: the browser then only logs the violations in its console.
+CSP_REPORT_ONLY = (os.getenv('CSP_REPORT_ONLY') or 'false').lower() in ('1', 'true', 'yes', 'on')
 # No policy on the APIs: JSON and DICOM answers, and the Swagger pages with django-ninja's inline bootstrap.
 CSP_EXEMPT_PREFIXES = ('/api/', '/dicomweb/', '/o/')
+# Permissions-Policy of the HTML pages (apps.core.page_headers): the browser features no page uses, off for the page and for
+# anything it would embed. Not the clipboard (the Copy buttons) nor fullscreen. Only names Chrome knows: it warns in the console
+# about the others.
+PERMISSIONS_POLICY = 'accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), midi=(), payment=(), usb=()'
+
+# /.well-known/security.txt (apps.core.security_txt, RFC 9116): where to report a vulnerability found on this deployment, to the
+# people who run it. SECURITY_CONTACT holds one or several URIs, comma-separated (mailto:security@example.org,
+# https://example.org/security); an address without a scheme is taken as a mailto:. Empty: the file isn't served (404).
+SECURITY_CONTACTS = [contact.strip() for contact in os.getenv('SECURITY_CONTACT', '').split(',') if contact.strip()]
 
 
 # REST API v1 list endpoints are paginated (``limit``/``offset``); a page holds at most this many items.

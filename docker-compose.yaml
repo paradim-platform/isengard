@@ -59,7 +59,7 @@ services:
       OXIDEVIEWER_TRUSTED_ISSUERS: http://localhost:8080
 
   orthanc:
-    image: orthancteam/orthanc:26.4.2
+    image: orthancteam/orthanc:26.11.1
     # On this machine only: DICOM data should come in through Isengard, which checks every access.
     ports:
       - "127.0.0.1:4242:4242"

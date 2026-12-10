@@ -93,6 +93,17 @@ LANGUAGE_COOKIE_SECURE = True
 SESSION_COOKIE_NAME = '__Host-sessionid'
 CSRF_COOKIE_NAME = '__Host-csrftoken'
 
+# Strict-Transport-Security on every answer to a request forwarded as HTTPS (none over plain HTTP: a trial on
+# http://localhost:8080 keeps working): the browser then refuses plain HTTP for this host, and a certificate error can't be
+# clicked through. An hour by default, as long as a mistake would last; SECURE_HSTS_SECONDS=31536000 (a year) once a release has
+# run without incident, 0 for no header. Not includeSubDomains: the hosts below this one are other services.
+SECURE_HSTS_SECONDS = int(os.getenv('SECURE_HSTS_SECONDS') or 3600)
+SECURE_HSTS_INCLUDE_SUBDOMAINS = False
+SECURE_HSTS_PRELOAD = False
+# What `check --deploy` need not ask for: includeSubDomains and the preload list (W005, W021), decided against above, and
+# SECURE_SSL_REDIRECT (W008), as the proxy that ends TLS already redirects plain HTTP to HTTPS.
+SILENCED_SYSTEM_CHECKS = ['security.W005', 'security.W008', 'security.W021']
+
 # OpenID Connect provider: the RSA private key that signs the ID tokens, a PEM encoded in base64 (one line, for the secret).
 # Optional: without it, OIDC is off and no application can sign in with Isengard.
 if oidc_rsa_private_key := os.getenv('OIDC_RSA_PRIVATE_KEY'):

@@ -67,6 +67,9 @@ The main ones:
 | `INGEST_CONCURRENCY`, `UPLOAD_BATCHING` | Ingestion tuning: instances in flight per request, batched web uploads |
 | `OIDC_RSA_PRIVATE_KEY` | ID-token signing key of Isengard's OpenID Connect provider (`/o/`) |
 | `EXTERNAL_VIEWER_URL`, `EXTERNAL_VIEWER_JWT_SECRET` | Address of the external viewer (empty: no viewer) and the key of its JWTs |
+| `SECURE_HSTS_SECONDS` | Seconds of `Strict-Transport-Security`, sent with the answers to HTTPS requests: an hour by default, `31536000` (a year) once the site has run without incident, `0` for no header |
+| `SECURITY_CONTACT` | Where to report a vulnerability found on this deployment, published at `/.well-known/security.txt`: one or several `mailto:` or `https://` URIs, comma-separated. Empty: no file |
+| `CSP_REPORT_ONLY` | `true` puts the Content-Security-Policy of the pages in report-only mode (enforced by default): the way back, should a page break |
 | `GUNICORN_WORKERS` | Workers per container |
 | `LOG_LEVEL` | `DEBUG`, `INFO` (default), `WARNING`, `ERROR` or `CRITICAL` |
 | `DJANGO_SUPERUSER_USERNAME`, `DJANGO_SUPERUSER_EMAIL`, `DJANGO_SUPERUSER_PASSWORD` | The first administrator, created by `python manage.py createsuperuser --noinput` |

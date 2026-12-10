@@ -1,7 +1,8 @@
-"""Content-Security-Policy on the HTML pages (apps.core.csp): report-only until CSP_REPORT_ONLY is False, none on the APIs."""
+"""Content-Security-Policy on the HTML pages (apps.core.csp): enforced, report-only with CSP_REPORT_ONLY, none on the APIs."""
 
 from http import HTTPStatus
 
+from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.test import TestCase, override_settings
 from django.urls import reverse
@@ -19,32 +20,34 @@ class TestContentSecurityPolicy(TestCase):
     def setUp(self):
         self.client.force_login(self.user)
 
-    def test_the_pages_carry_the_policy_in_report_only_mode(self):
-        with self.settings(CSP_REPORT_ONLY=True, CSP_POLICY="default-src 'self'"):
+    def test_the_policy_is_enforced(self):
+        self.assertFalse(settings.CSP_REPORT_ONLY)
+        with self.settings(CSP_POLICY="default-src 'self'"):
             response = self.client.get(reverse('list_projects'))
 
         self.assertEqual(response.status_code, HTTPStatus.OK)
-        self.assertEqual(response.headers[REPORT_ONLY_HEADER], "default-src 'self'")
-        self.assertNotIn(ENFORCING_HEADER, response.headers)
-
-    @override_settings(CSP_REPORT_ONLY=False, CSP_POLICY="default-src 'self'")
-    def test_the_policy_is_enforced_once_report_only_is_off(self):
-        response = self.client.get(reverse('list_projects'))
-
         self.assertEqual(response.headers[ENFORCING_HEADER], "default-src 'self'")
         self.assertNotIn(REPORT_ONLY_HEADER, response.headers)
+
+    @override_settings(CSP_REPORT_ONLY=True, CSP_POLICY="default-src 'self'")
+    def test_report_only_is_the_way_back(self):
+        """The browser then logs the violations and blocks nothing."""
+        response = self.client.get(reverse('list_projects'))
+
+        self.assertEqual(response.headers[REPORT_ONLY_HEADER], "default-src 'self'")
+        self.assertNotIn(ENFORCING_HEADER, response.headers)
 
     def test_the_login_page_carries_the_policy(self):
         self.client.logout()
 
         response = self.client.get(reverse('account_login'))
 
-        self.assertIn('default-src', response.headers[REPORT_ONLY_HEADER])
+        self.assertIn('default-src', response.headers[ENFORCING_HEADER])
 
     def test_the_policy_forbids_third_party_scripts_and_framing(self):
         response = self.client.get(reverse('list_projects'))
 
-        policy = response.headers[REPORT_ONLY_HEADER]
+        policy = response.headers[ENFORCING_HEADER]
         self.assertIn("default-src 'self'", policy)
         self.assertIn("script-src 'self'", policy)
         self.assertIn("frame-ancestors 'none'", policy)

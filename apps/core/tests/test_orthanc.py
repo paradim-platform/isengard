@@ -223,7 +223,7 @@ class TestErrorMapping(SimpleTestCase):
 
 class TestStudiesTags(SimpleTestCase):
     """The tags of many studies with one POST /tools/find on their UIDs, answered like GET /studies/{id} (checked against
-    Orthanc 26.4.2: the same keys, the same MainDicomTags and PatientMainDicomTags)."""
+    Orthanc 26.4.2 and 26.11.1: the same keys, the same MainDicomTags and PatientMainDicomTags)."""
 
     @staticmethod
     def study(orthanc_id, uid, patient_id='P1'):

@@ -103,6 +103,11 @@ LANGUAGE_COOKIE_SECURE = True
 SESSION_COOKIE_NAME = '__Host-sessionid'
 CSRF_COOKIE_NAME = '__Host-csrftoken'
 
+SECURE_HSTS_SECONDS = int(os.getenv('SECURE_HSTS_SECONDS') or 3600)
+SECURE_HSTS_INCLUDE_SUBDOMAINS = False
+SECURE_HSTS_PRELOAD = False
+SILENCED_SYSTEM_CHECKS = ['security.W005', 'security.W008', 'security.W021']
+
 if oidc_rsa_private_key := os.getenv('OIDC_RSA_PRIVATE_KEY'):
     OAUTH2_PROVIDER['OIDC_ENABLED'] = True
     OAUTH2_PROVIDER['OIDC_RSA_PRIVATE_KEY'] = base64.b64decode(oidc_rsa_private_key).decode()

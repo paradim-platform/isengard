@@ -1,5 +1,6 @@
 """Production settings take the secret key from DJANGO_SECRET_KEY, and refuse to start without it. Behind the TLS proxy, requests
-count as HTTPS and the cookies are marked Secure, and the session and CSRF cookies carry the __Host- prefix.
+count as HTTPS and the cookies are marked Secure, and the session and CSRF cookies carry the __Host- prefix. Answers to HTTPS
+requests carry Strict-Transport-Security, and the Content-Security-Policy is enforced.
 
 Each case imports config.settings.prod in a fresh process, with a controlled environment.
 """
@@ -164,3 +165,56 @@ class TestProductionLocalLogin(SimpleTestCase):
 
     def test_local_login_with_sso(self):
         self.assertEqual(self._lines(LOCAL_LOGIN='true')[0], 'False False True')
+
+
+BROWSER_PROBE = """
+import django
+from django.conf import settings
+from django.http import HttpResponse
+from django.middleware.security import SecurityMiddleware
+from django.test import RequestFactory
+
+django.setup()
+factory = RequestFactory()
+middleware = SecurityMiddleware(lambda request: HttpResponse())
+for proto in ('https', 'http'):
+    print(middleware(factory.get('/', HTTP_X_FORWARDED_PROTO=proto)).headers.get('Strict-Transport-Security'))
+print(settings.CSP_REPORT_ONLY)
+print(settings.SECURITY_CONTACTS)
+"""
+
+
+class TestProductionBrowserHardening(SimpleTestCase):
+    """Strict-Transport-Security on the answers to HTTPS requests only, an hour unless SECURE_HSTS_SECONDS; the Content-Security-Policy
+    enforced unless CSP_REPORT_ONLY; the contacts of security.txt from SECURITY_CONTACT."""
+
+    VARIABLES = ('SECURE_HSTS_SECONDS', 'CSP_REPORT_ONLY', 'SECURITY_CONTACT')
+
+    def _lines(self, **env_overrides) -> list[str]:
+        env = {key: value for key, value in os.environ.items() if key not in self.VARIABLES}
+        env.update(PROD_ENV, DJANGO_SETTINGS_MODULE='config.settings.prod', **env_overrides)
+        result = subprocess.run([sys.executable, '-c', BROWSER_PROBE], env=env, cwd=settings.BASE_DIR, capture_output=True, text=True, timeout=120)  # noqa: S603 (fixed argv)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        return result.stdout.splitlines()
+
+    def test_by_default(self):
+        """An hour of HSTS, never over plain HTTP nor for the subdomains (other services); the policy enforced; no security.txt."""
+        self.assertEqual(self._lines(), ['max-age=3600', 'None', 'False', '[]'])
+
+    def test_hsts_lasts_what_the_deployment_says(self):
+        self.assertEqual(self._lines(SECURE_HSTS_SECONDS='31536000')[:2], ['max-age=31536000', 'None'])
+
+    def test_hsts_can_be_turned_off(self):
+        self.assertEqual(self._lines(SECURE_HSTS_SECONDS='0')[:2], ['None', 'None'])
+
+    def test_empty_variables_mean_the_defaults(self):
+        """A deploy template renders a missing variable as an empty string."""
+        self.assertEqual(self._lines(SECURE_HSTS_SECONDS='', CSP_REPORT_ONLY='', SECURITY_CONTACT=''), ['max-age=3600', 'None', 'False', '[]'])
+
+    def test_report_only_is_the_way_back_for_the_content_security_policy(self):
+        self.assertEqual(self._lines(CSP_REPORT_ONLY='true')[2], 'True')
+
+    def test_the_security_contacts_are_comma_separated(self):
+        lines = self._lines(SECURITY_CONTACT='mailto:security@example.org, https://example.org/security')
+
+        self.assertEqual(lines[3], "['mailto:security@example.org', 'https://example.org/security']")

@@ -429,7 +429,8 @@ class TestLoginRequiredByDefault(TestCase):
     # api/viewer-config, .well-known/dicomweb-launch and dicomweb/: the external viewer's configuration (launchToken), its discovery
     # document and DICOMweb (JWT), apps/external_viewer; every route
     # under dicomweb/ refuses a request without the JWT (test_every_route_requires_the_jwt). thumbnails/: a series thumbnail by its
-    # signed URL, bound to the session it was issued to (TestSignedThumbnail).
+    # signed URL, bound to the session it was issued to (TestSignedThumbnail). .well-known/security.txt: where to report a
+    # vulnerability, read without an account (apps.core.tests.test_security_txt).
     PUBLIC_PREFIXES = (
         'accounts/',
         'i18n/',
@@ -437,6 +438,7 @@ class TestLoginRequiredByDefault(TestCase):
         'api/dicomweb/',
         'api/viewer-config',
         '.well-known/dicomweb-launch',
+        '.well-known/security.txt',
         'dicomweb/',
         'thumbnails/',
         'health/',
@@ -451,7 +453,7 @@ class TestLoginRequiredByDefault(TestCase):
         public = _public_routes(get_resolver().url_patterns)
 
         self.assertEqual({route for route in public if not route.startswith(self.PUBLIC_PREFIXES)}, self.PUBLIC_OIDC_ROUTES)
-        for prefix in ('accounts/', 'api/v1/', 'api/dicomweb/', 'api/viewer-config', '.well-known/dicomweb-launch', 'dicomweb/', 'health/'):
+        for prefix in ('accounts/', 'api/v1/', 'api/dicomweb/', 'api/viewer-config', '.well-known/dicomweb-launch', '.well-known/security.txt', 'dicomweb/', 'health/'):
             with self.subTest(prefix=prefix):
                 self.assertTrue(any(route.startswith(prefix) for route in public))
 

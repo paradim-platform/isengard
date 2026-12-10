@@ -201,4 +201,5 @@ class TestLdapIsProduction(SimpleTestCase):
             ORTHANC_VERIFY_SSL='false',
             ORTHANC_NGINX_FRAMES='true',
             THUMBNAILS_VIA_NGINX='false',
+            SECURE_HSTS_SECONDS='31536000',
         )

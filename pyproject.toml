@@ -1,6 +1,6 @@
 [project]
 name = "isengard"
-version = "1.0.0"
+version = "1.0.1"
 description = "Manage collections of medical images."
 readme = "README.md"
 license = "AGPL-3.0-only"

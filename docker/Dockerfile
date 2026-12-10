@@ -43,10 +43,31 @@ FROM python:3.14-slim@sha256:9aaa474097d094040649f2162a627c0049b408f52138d980916
 # keep its packages for good (apache2-utils 2.4.69 and CVE-2026-119618, fixed in 2.4.71, on 2026-11-12).
 # pip is removed: nothing uses it at runtime (uv built /app/.venv, which has no pip), and the packages pip vendors (urllib3, msgpack,
 # setuptools) are what the image scan would otherwise report.
-RUN apt-get update && apt-get upgrade -y && apt-get install -y --no-install-recommends \
+# nginx comes from nginx.org's mainline repository, not Debian's: trixie's 1.26 lags upstream, and the institution's scan asks for
+# an nginx past the CVEs of nginx.org's advisories (1.31.11 fixes those up to 1.31.10). The pin (Pin-Priority 900, what nginx.org
+# documents) keeps Debian's nginx out; each build takes the latest mainline, as apt-get upgrade does for the rest, and the
+# dpkg --compare-versions check fails the build below the version the scan requires. The signing key is pinned by its sum; its three
+# fingerprints are those of https://nginx.org/en/linux_packages.html (8540A6F1…B49F6B46, 573BFD6B…7BD9BF62, 9E9BE90E…8D88A2B3).
+ADD --checksum=sha256:55385da31d198fa6a5012d40ae98ecb272a6c4e8fffffba94719ffd3e87de37a https://nginx.org/keys/nginx_signing.key /etc/apt/keyrings/nginx.asc
+RUN printf '%s\n' \
+        'Types: deb' \
+        'URIs: https://nginx.org/packages/mainline/debian' \
+        'Suites: trixie' \
+        'Components: nginx' \
+        'Signed-By: /etc/apt/keyrings/nginx.asc' \
+        > /etc/apt/sources.list.d/nginx.sources \
+    && printf '%s\n' \
+        'Package: *' \
+        'Pin: origin nginx.org' \
+        'Pin: release o=nginx' \
+        'Pin-Priority: 900' \
+        > /etc/apt/preferences.d/99nginx \
+    && chmod 644 /etc/apt/keyrings/nginx.asc \
+    && apt-get update && apt-get upgrade -y && apt-get install -y --no-install-recommends \
     apache2-utils \
     nginx \
     supervisor \
+    && dpkg --compare-versions "$(dpkg-query -W -f='${Version}' nginx)" ge 1.31.11 \
     && rm -rf /var/lib/apt/lists/* \
     && python -m pip uninstall --yes pip
 

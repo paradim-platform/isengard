@@ -9,6 +9,7 @@ from oauth2_provider import urls as oauth2_urls
 from apps.albums.views.series.list import series_thumbnail
 from apps.api.ninja import api as rest_api_v1
 from apps.core.login import LoginView
+from apps.core.security_txt import security_txt
 from apps.dicomweb import urls as dicomweb_urls
 from apps.external_viewer import dicomweb_urls as external_viewer_dicomweb_urls
 from apps.external_viewer.views import launch_discovery, viewer_config
@@ -56,6 +57,8 @@ urlpatterns = [
     # Where a viewer launched with ?iss=<this Isengard> finds the endpoint above (apps.external_viewer.launch).
     path('.well-known/dicomweb-launch', login_not_required(launch_discovery), name='external-viewer-discovery'),
     path('dicomweb/<str:album_id>/', include(login_not_required_urls(external_viewer_dicomweb_urls.urlpatterns))),
+    # Where to report a vulnerability (RFC 9116): read by researchers and scanners, without an account. 404 without SECURITY_CONTACT.
+    path('.well-known/security.txt', login_not_required(security_txt), name='security-txt'),
     # A series thumbnail, by the signed URL the series list of a study issued to the session of this browser (apps/albums/services/
     # thumbnails.py): the signature, checked from the session cookie without any query, stands for the access checked then.
     path('thumbnails/<str:series_id>/<int:version>.jpg', login_not_required(series_thumbnail), name='series_thumbnail'),

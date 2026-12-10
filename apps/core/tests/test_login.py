@@ -4,12 +4,16 @@ from http import HTTPStatus
 from unittest.mock import patch
 from urllib.parse import urlencode
 
+from allauth.socialaccount.helpers import render_authentication_error
 from django.contrib import messages
 from django.contrib.auth import get_user_model
+from django.contrib.auth.models import AnonymousUser
 from django.contrib.messages.storage.fallback import FallbackStorage
 from django.contrib.sessions.middleware import SessionMiddleware
+from django.http import HttpResponse
 from django.test import RequestFactory, TestCase, override_settings
 from django.urls import reverse
+from django.utils import translation
 
 from apps.core.login import SSO_AUTOSTART_COOKIE, SSO_AUTOSTART_GUARD, AccountAdapter, SocialAccountAdapter
 
@@ -129,3 +133,27 @@ class SignupTests(TestCase):
     @override_settings(ACCOUNT_LOCAL_SIGNUP=False)
     def test_the_sso_stays_open_for_signup(self):
         self.assertTrue(SocialAccountAdapter().is_open_for_signup(RequestFactory().get('/'), sociallogin=None))
+
+
+class SsoErrorPageTests(TestCase):
+    """The page of a failed SSO, as the provider's callback renders it: it speaks of the sign-in, not of a third-party account
+    (allauth's French says "réseau social"), and leads back to the login page."""
+
+    def _render(self, language: str) -> HttpResponse:
+        request = RequestFactory().get('/accounts/microsoft/login/callback/')
+        request.user = AnonymousUser()
+        with translation.override(language):
+            return render_authentication_error(request, provider=None)
+
+    def test_french(self):
+        response = self._render('fr')
+
+        self.assertContains(response, 'Échec de la connexion', status_code=HTTPStatus.UNAUTHORIZED)
+        self.assertContains(response, f'href="{reverse("account_login")}"', status_code=HTTPStatus.UNAUTHORIZED)
+        self.assertNotContains(response, 'réseau social', status_code=HTTPStatus.UNAUTHORIZED)
+
+    def test_english(self):
+        response = self._render('en')
+
+        self.assertContains(response, 'Sign-in failed', status_code=HTTPStatus.UNAUTHORIZED)
+        self.assertNotContains(response, 'hird-party', status_code=HTTPStatus.UNAUTHORIZED)
